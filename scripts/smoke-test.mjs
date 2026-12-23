@@ -25,7 +25,7 @@ assert.match(html, /<link rel="preload" as="image" href="hero-showcase-art\.png(
 assert.match(html, /documentation guidance dete hain/i, "Commercial finance copy must describe assistance accurately");
 assert.match(html, /Hum used car finance ke liye enquiry aur documentation guidance dete hain/i, "Used-car FAQ must describe assistance rather than imply direct lending");
 assert.doesNotMatch(html, /Humari used car finance scheme ke tahat/i, "Avoid implying Heritage runs its own lending scheme");
-for (const id of ["loanAmount", "interestRate", "loanTenure", "monthlyIncome"]) {
+for (const id of ["loanAmount", "interestRate", "loanTenure"]) {
   assert.match(html, new RegExp(`id="${id}" aria-label="[^"]+"`), `${id} slider should have an accessible name`);
 }
 assert.doesNotMatch(html, /finance provide karte hain/i, "Avoid implying Heritage directly lends money");
@@ -79,9 +79,7 @@ assert.doesNotMatch(css + premium, /hubspot|hs-form-frame/i, "Unused HubSpot for
 assert.match(html, /id="directWhatsAppEnquiry"/, "WhatsApp enquiry form should remain as the primary lead form");
 assert.match(html, /id="emiWhatsApp"[^>]+href="https:\/\/wa\.me\/917600211085/i, "EMI estimate should offer a WhatsApp follow-up");
 assert.match(html, /class="enquiry-path-grid"/, "Service-specific enquiry paths should be visible");
-assert.match(html, /This simplified illustration multiplies monthly income by 30\. It is not a lender eligibility calculation/i, "Affordability illustration must explain its simplified formula and limits");
 assert.match(html, /id="emiResult" aria-live="polite" aria-atomic="true"/, "EMI result updates should be announced to assistive technology");
-assert.match(html, /id="eligibleResult" aria-live="polite" aria-atomic="true"/, "Affordability result updates should be announced to assistive technology");
 for (const enquiryType of ["new car finance", "used car finance", "commercial vehicle finance", "vehicle refinance", "motor insurance"]) {
   assert.ok(html.toLowerCase().includes(enquiryType), `A WhatsApp enquiry path should cover: ${enquiryType}`);
 }

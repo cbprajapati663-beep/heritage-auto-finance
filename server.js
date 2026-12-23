@@ -1,0 +1,200 @@
+import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { validateLeadAlertPayload, dispatchLeadAlert } from "./lib/lead-alert.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const rootDir = path.resolve(__dirname);
+const rootPrefix = rootDir.endsWith(path.sep) ? rootDir : rootDir + path.sep;
+
+const app = express();
+const port = Number(process.env.PORT) || 3000;
+const host = "0.0.0.0";
+
+const blockedPaths = /^\/(server\.js|package(-lock)?\.json|metadata\.json|firebase-blueprint\.json|security_spec\.md|firestore\.rules|DRAFT_firestore\.rules|eslint\.config\.js|cname|lib|scripts|node_modules|\.github|\.env|.*\.mjs)(\/|$)/i;
+const allowedMethods = new Set(["GET", "HEAD"]);
+const notFoundFile = path.join(rootDir, "404.html");
+
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+
+// Enforce read-only HTTP methods for static routes; allow POST only on /api/lead-alert.
+app.use((req, res, next) => {
+  const isLeadAlertPath = /^\/api\/lead-alert\/?$/.test(req.path);
+  if (isLeadAlertPath) {
+    if (req.method === "POST") return next();
+    res.set("Allow", "POST");
+    return res.status(405).json({ ok: false, error: "Method Not Allowed" });
+  }
+  if (!allowedMethods.has(req.method)) {
+    res.set("Allow", "GET, HEAD");
+    return res.status(405).type("text/plain").send("Method Not Allowed");
+  }
+  next();
+});
+
+// Apply browser security headers (keeping iframe preview embedding intact).
+app.use((req, res, next) => {
+  const isHttps = req.secure || req.get("x-forwarded-proto") === "https";
+  const cspDirectives = [
+    "default-src 'self'",
+    "script-src 'self' https://www.gstatic.com https://apis.google.com",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com",
+    "img-src 'self' data: https:",
+    "connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.gstatic.com",
+    "frame-src 'self' https://*.firebaseapp.com https://accounts.google.com",
+    "base-uri 'self'",
+    "form-action 'self' https://wa.me",
+    "object-src 'none'",
+  ];
+  if (isHttps) {
+    cspDirectives.push("upgrade-insecure-requests");
+    res.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+
+  res.set({
+    "Content-Security-Policy": cspDirectives.join("; "),
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+    "Cross-Origin-Resource-Policy": "same-origin",
+    "X-Permitted-Cross-Domain-Policies": "none",
+  });
+  next();
+});
+
+// Decode, validate, and confine requested paths before serving files.
+app.use((req, res, next) => {
+  let decodedPath;
+  try {
+    decodedPath = decodeURIComponent(req.path);
+  } catch {
+    return res.status(400).type("text/plain").send("Bad Request");
+  }
+
+  if (decodedPath.includes("\0") || decodedPath.includes("\\")) {
+    return res.status(400).type("text/plain").send("Bad Request");
+  }
+
+  const normalizedPosix = path.posix.normalize(decodedPath);
+  if (normalizedPosix.includes("..") || blockedPaths.test(normalizedPosix)) {
+    return res.status(404).sendFile(notFoundFile);
+  }
+
+  const resolvedPath = path.resolve(rootDir, "." + normalizedPosix);
+  if (resolvedPath !== rootDir && !resolvedPath.startsWith(rootPrefix)) {
+    return res.status(404).sendFile(notFoundFile);
+  }
+
+  next();
+});
+
+// Serve only required Three.js core ES modules locally (keeps strict CSP script-src 'self').
+const allowedThreeFiles = new Set(["three.module.js", "three.core.js"]);
+app.get("/vendor/three/build/:file", (req, res) => {
+  const file = String(req.params.file || "");
+  if (!allowedThreeFiles.has(file)) {
+    return res.status(404).sendFile(notFoundFile);
+  }
+  const fullPath = path.join(rootDir, "node_modules", "three", "build", file);
+  res.set({
+    "Content-Type": "application/javascript; charset=utf-8",
+    "Cache-Control": "public, max-age=604800, immutable",
+  });
+  return res.sendFile(fullPath);
+});
+
+// Instant Email / WhatsApp / Webhook lead alert endpoint (non-blocking trigger from enquiry form).
+const leadAlertJsonParser = express.json({ limit: "8kb", strict: true });
+
+app.post("/api/lead-alert", leadAlertJsonParser, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  // Reject cross-site browser POSTs when an Origin header is supplied.
+  const originHeader = req.get("origin");
+  if (originHeader) {
+    try {
+      const originHost = new URL(originHeader).host.toLowerCase();
+      const rawHost = String(req.get("x-forwarded-host") || req.get("host") || "").split(",")[0].trim().toLowerCase();
+      if (!rawHost || originHost !== rawHost) {
+        return res.status(403).json({ ok: false, error: "Forbidden origin." });
+      }
+    } catch {
+      return res.status(403).json({ ok: false, error: "Forbidden origin." });
+    }
+  }
+
+  const parsed = validateLeadAlertPayload(req.body);
+  if (!parsed.ok) {
+    return res.status(400).json({ ok: false, error: parsed.error });
+  }
+  if (parsed.honeypot) {
+    return res.status(200).json({ ok: true });
+  }
+
+  try {
+    const clientIp = String(req.ip || req.socket?.remoteAddress || "unknown").slice(0, 64);
+    const result = await dispatchLeadAlert(parsed.lead, clientIp);
+    return res.status(200).json({
+      ok: true,
+      configured: Boolean(result.configured),
+      sent: Array.isArray(result.sent) ? result.sent : [],
+    });
+  } catch (err) {
+    console.error("[lead-alert error]", err && err.message ? err.message : err);
+    return res.status(500).json({ ok: false, error: "Alert dispatch error." });
+  }
+});
+
+app.use(
+  express.static(rootDir, {
+    dotfiles: "ignore",
+    extensions: ["html"],
+    index: "index.html",
+    setHeaders(res, filePath) {
+      if (filePath.endsWith("sw.js")) {
+        res.set({
+          "Content-Type": "application/javascript; charset=utf-8",
+          "Cache-Control": "no-cache",
+          "Service-Worker-Allowed": "/",
+        });
+      } else if (filePath.endsWith(".webmanifest")) {
+        res.set({
+          "Content-Type": "application/manifest+json; charset=utf-8",
+          "Cache-Control": "no-cache",
+        });
+      } else if (filePath.endsWith(".html")) {
+        res.set("Cache-Control", "no-cache");
+      } else if (/\.(css|js|svg|png|jpe?g|webp|woff2?)$/i.test(filePath)) {
+        res.set("Cache-Control", "public, max-age=86400");
+      }
+    },
+  })
+);
+
+app.use((req, res) => {
+  res.status(404).sendFile(notFoundFile);
+});
+
+// Never expose stack traces or internal details to clients.
+app.use((err, req, res, _next) => {
+  if (err && (err.type === "entity.too.large" || err.status === 413)) {
+    return res.status(413).json({ ok: false, error: "Payload too large." });
+  }
+  if (err && err instanceof SyntaxError && err.status === 400) {
+    return res.status(400).json({ ok: false, error: "Invalid JSON." });
+  }
+  console.error("[server error]", err && err.message ? err.message : err);
+  if (res.headersSent) return;
+  if (req.path.startsWith("/api/")) {
+    return res.status(500).json({ ok: false, error: "Internal Server Error" });
+  }
+  res.status(500).type("text/plain").send("Internal Server Error");
+});
+
+app.listen(port, host, () => {
+  console.log(`Heritage Auto Finance listening on http://${host}:${port}`);
+});

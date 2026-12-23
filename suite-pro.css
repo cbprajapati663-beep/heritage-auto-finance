@@ -1,0 +1,345 @@
+/* Heritage Auto Finance — Clean Suite Styles
+   PWA Install UI, Local SEO Guides, Standalone SEO Pages,
+   Honeypot Spam Guard & Mobile Enquiry Form Spacing Polish. */
+
+/* === UTILITY BAR PWA INSTALL BUTTON === */
+.pwa-install-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(244, 180, 26, 0.48);
+  background: linear-gradient(135deg, rgba(244, 180, 26, 0.16), rgba(244, 180, 26, 0.06));
+  color: #f6dc93;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 30px;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+.pwa-install-btn:hover {
+  background: linear-gradient(135deg, #ffe8a5, #e9ad38);
+  color: #170f20;
+  transform: translateY(-1px);
+}
+
+.pwa-install-btn[hidden] {
+  display: none !important;
+}
+
+.lang-utility-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* === OFFLINE INDICATOR === */
+.haf-offline-banner {
+  position: fixed;
+  bottom: 76px;
+  left: 16px;
+  z-index: 950;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(244, 180, 26, 0.55);
+  background: rgba(20, 12, 32, 0.96);
+  color: #f8e2a3;
+  font-size: 0.76rem;
+  font-weight: 600;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+}
+
+.haf-offline-banner[hidden] {
+  display: none;
+}
+
+.haf-offline-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f4b41a;
+  box-shadow: 0 0 8px rgba(244, 180, 26, 0.8);
+}
+
+/* === iOS INSTALL GUIDE DIALOG === */
+.pwa-ios-dialog {
+  width: min(360px, calc(100% - 32px));
+  padding: 24px;
+  border-radius: 18px;
+  border: 1px solid rgba(244, 180, 26, 0.42);
+  background: #120c1f;
+  color: #f3eef9;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
+}
+
+.pwa-ios-dialog::backdrop {
+  background: rgba(5, 3, 12, 0.78);
+}
+
+.pwa-ios-dialog h3 {
+  margin: 0 0 10px;
+  font-family: "Playfair Display", Georgia, serif;
+  color: #f4d786;
+  font-size: 1.25rem;
+}
+
+.pwa-ios-dialog p {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: #d6cee2;
+}
+
+.pwa-ios-close {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 0;
+  background: linear-gradient(135deg, #ffe8a5, #e9ad38);
+  color: #170f20;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* === HONEYPOT SPAM FIELD (invisible to humans, visible to bots) === */
+.haf-hp-field {
+  position: absolute !important;
+  left: -9999px !important;
+  top: -9999px !important;
+  width: 1px !important;
+  height: 1px !important;
+  opacity: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+
+/* === ENQUIRY FORM MOBILE & DESKTOP POLISH === */
+.direct-wa-form input,
+.direct-wa-form select,
+.direct-wa-form textarea,
+.direct-wa-form button[type="submit"] {
+  min-height: 46px;
+}
+
+.direct-wa-form button[type="submit"]:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.direct-wa-status {
+  margin-top: 10px;
+  line-height: 1.55;
+  word-break: break-word;
+}
+
+/* === LOCAL SEO GUIDES STRIP === */
+.local-guides-section {
+  width: min(1160px, calc(100% - 32px));
+  margin: 48px auto;
+}
+
+.local-guides-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 22px;
+}
+
+.local-guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(244, 180, 26, 0.22);
+  background: linear-gradient(155deg, rgba(24, 16, 40, 0.92), rgba(10, 7, 18, 0.96));
+  color: #f1ebf8;
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.local-guide-card:hover {
+  border-color: rgba(244, 180, 26, 0.62);
+  transform: translateY(-2px);
+}
+
+.local-guide-card span {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #f4d786;
+}
+
+.local-guide-card h3 {
+  margin: 0;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.12rem;
+  color: #fff;
+}
+
+.local-guide-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: #c2b8d1;
+}
+
+.local-guide-card b {
+  margin-top: auto;
+  padding-top: 6px;
+  font-size: 0.8rem;
+  color: #f4d786;
+}
+
+/* === STANDALONE LOCAL SEO LANDING PAGES === */
+.seo-page-main {
+  width: min(980px, calc(100% - 32px));
+  margin: 34px auto 64px;
+  color: #efe9f7;
+}
+
+.seo-breadcrumb {
+  font-size: 0.78rem;
+  color: #b7adc7;
+  margin-bottom: 18px;
+}
+
+.seo-breadcrumb a {
+  color: #f4d786;
+  text-decoration: none;
+}
+
+.seo-hero-card {
+  padding: clamp(24px, 4vw, 40px);
+  border-radius: 22px;
+  border: 1px solid rgba(244, 180, 26, 0.32);
+  background: linear-gradient(145deg, rgba(28, 19, 46, 0.96), rgba(11, 7, 19, 0.98));
+  margin-bottom: 24px;
+}
+
+.seo-hero-card .seo-eyebrow {
+  display: inline-block;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: #f4d786;
+  margin-bottom: 8px;
+}
+
+.seo-hero-card h1 {
+  margin: 0 0 12px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: clamp(1.7rem, 3.6vw, 2.55rem);
+  color: #fff;
+  line-height: 1.18;
+}
+
+.seo-hero-card p {
+  margin: 0 0 20px;
+  color: #d6cee2;
+  line-height: 1.65;
+  max-width: 720px;
+}
+
+.seo-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.seo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 22px 0;
+}
+
+.seo-card {
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(16, 11, 27, 0.9);
+}
+
+.seo-card h2 {
+  margin: 0 0 10px;
+  font-family: "Playfair Display", Georgia, serif;
+  font-size: 1.18rem;
+  color: #f4d786;
+}
+
+.seo-card ul {
+  margin: 0;
+  padding-left: 18px;
+  color: #d6cee2;
+  font-size: 0.88rem;
+  line-height: 1.68;
+}
+
+.seo-card p {
+  margin: 0;
+  color: #d6cee2;
+  font-size: 0.88rem;
+  line-height: 1.62;
+}
+
+.seo-city-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.seo-city-tag {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(244, 180, 26, 0.28);
+  background: rgba(244, 180, 26, 0.08);
+  color: #f4d786;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* === RESPONSIVE & MOBILE SPACING POLISH === */
+@media (max-width: 900px) {
+  .local-guides-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .seo-grid {
+    grid-template-columns: 1fr;
+  }
+  .lead-form-section .form-container {
+    padding: 22px 18px;
+  }
+  .direct-wa-enquiry {
+    padding: 18px 14px;
+  }
+  .direct-wa-form {
+    gap: 10px;
+  }
+  .local-guides-section {
+    margin: 34px auto;
+  }
+  .haf-offline-banner {
+    bottom: 84px;
+    left: 12px;
+    right: 12px;
+    justify-content: center;
+  }
+}

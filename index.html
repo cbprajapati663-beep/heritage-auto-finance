@@ -7,6 +7,12 @@
     <title>Heritage Auto Finance | Vehicle Loans & Insurance Assistance in Gujarat</title>
     <meta name="description" content="Explore new and used car finance, commercial vehicle finance, refinance and insurance assistance with Heritage Auto Finance in Mehsana, Gujarat.">
     <meta name="theme-color" content="#090510">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="HeritageAF">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta name="robots" content="index, follow">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="en_IN">
@@ -106,6 +112,22 @@
       ]
     }
     </script>
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "Heritage Auto Finance Calculators",
+      "url": "https://heritageautofinance.in/#tools",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "All",
+      "description": "Free illustrative EMI, affordability, refinance savings, Gujarat on-road cost, and document readiness tools for vehicle finance enquiries in North Gujarat.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "INR"
+      }
+    }
+    </script>
     <link rel="preload" as="image" href="hero-showcase-art.png?v=20261024d" fetchpriority="high">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -115,6 +137,9 @@
     <link rel="stylesheet" href="next-level.css?v=20261014-1205">
     <link rel="stylesheet" href="elite-upgrade.css?v=20261022-elite1">
     <link rel="stylesheet" href="elite-finish.css?v=20261024-mobile-no-letterbox">
+    <link rel="stylesheet" href="next-level-pro.css?v=20261220-pro1">
+    <link rel="stylesheet" href="dsa-pro.css?v=20261221-clean">
+    <link rel="stylesheet" href="suite-pro.css?v=20261221-clean2">
 <style id="consistent-hero-typewriter">
 /* Keep the animated phrase's inline flow and cursor identical on desktop and mobile. */
 .hero-banner .typing-container .typed-text {
@@ -142,7 +167,7 @@
     <a href="#" class="back-to-top" id="backToTop" title="Go to top" aria-label="Back to top">▲</a>
 
     <!-- Floating WhatsApp Button -->
-    <a href="https://wa.me/917600211085?text=Hello Heritage Auto Finance, I want to know more about your services." class="float-wa" target="_blank" rel="noopener noreferrer" aria-label="Contact Heritage Auto Finance on WhatsApp">
+    <a href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20I%20want%20to%20know%20more%20about%20your%20services." class="float-wa" target="_blank" rel="noopener noreferrer" aria-label="Contact Heritage Auto Finance on WhatsApp">
         <svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" fill="currentColor" viewBox="0 0 16 16">
           <path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.557 6.557 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.38-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.08.38-.058 1.171-.48 1.338-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/>
         </svg>
@@ -153,17 +178,29 @@
     <nav aria-label="Main navigation">
         <img src="logo.png?v=20261024-official-logo" alt="Heritage Auto Finance" class="nav-logo" width="180" height="60" decoding="async">
         <div class="nav-links">
-            <a href="#services">Our Edge</a>
-            <a href="#portfolio">Posters</a>
-            <a href="#tools">Tools</a>
-            <a href="#contact">Apply Now</a>
+            <a href="#services" data-i18n-full="navEdge">Our Edge</a>
+            <a href="#portfolio" data-i18n-full="navPosters">Posters</a>
+            <a href="#tools" data-i18n-full="navTools">Tools</a>
+            <a href="#contact" data-i18n-full="navApply">Apply Now</a>
         </div>
     </nav>
 
     <div class="trust-strip" aria-label="Service commitments">
-        <div><span class="trust-icon" aria-hidden="true">✓</span><span><strong>Clear guidance</strong><small>Understand your options</small></span></div>
-        <div><span class="trust-icon" aria-hidden="true">⌂</span><span><strong>Local support</strong><small>Mehsana &amp; North Gujarat</small></span></div>
-        <div><span class="trust-icon" aria-hidden="true">↗</span><span><strong>Enquiry assistance</strong><small>From enquiry to documents</small></span></div>
+        <div><span class="trust-icon" aria-hidden="true">✓</span><span><strong data-i18n-full="trust1Title">Clear guidance</strong><small data-i18n-full="trust1Sub">Understand your options</small></span></div>
+        <div><span class="trust-icon" aria-hidden="true">⌂</span><span><strong data-i18n-full="trust2Title">Local support</strong><small data-i18n-full="trust2Sub">Mehsana &amp; North Gujarat</small></span></div>
+        <div><span class="trust-icon" aria-hidden="true">↗</span><span><strong data-i18n-full="trust3Title">Enquiry assistance</strong><small data-i18n-full="trust3Sub">From enquiry to documents</small></span></div>
+    </div>
+
+    <div class="lang-utility-bar" aria-label="DSA partner identity and language selector">
+        <span class="dsa-identity-line"><strong data-i18n-full="dsaIdentity">Auto Finance &amp; Insurance Channel Partner (DSA)</strong> · Mehsana &amp; North Gujarat</span>
+        <div class="lang-utility-actions">
+            <button type="button" class="pwa-install-btn" id="pwaInstallBtn" hidden aria-label="Install Heritage Auto Finance app" data-i18n-full="installApp">↓ Install App</button>
+            <div class="lang-switcher" role="group" aria-label="Select website language">
+                <button type="button" class="lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+                <button type="button" class="lang-btn" data-lang="gu" aria-pressed="false">ગુજરાતી</button>
+                <button type="button" class="lang-btn" data-lang="hi" aria-pressed="false">हिंदी</button>
+            </div>
+        </div>
     </div>
 
     <main id="main-content" tabindex="-1">
@@ -173,16 +210,19 @@
         <span class="haf-3d-orbit" aria-hidden="true"></span>
         <span class="haf-3d-orbit-secondary" aria-hidden="true"></span>
         <div class="haf-desktop-3d-scene" aria-hidden="true"><span class="haf-scene-ring haf-scene-ring-gold"></span><span class="haf-scene-ring haf-scene-ring-violet"></span><span class="haf-scene-core"></span></div>
-        <div class="secure-badge">Vehicle Finance & Insurance Assistance</div>
+        <div class="secure-badge" data-i18n="badge">Vehicle Finance & Insurance Assistance</div>
         <h1 class="typing-container">Finance for your <br><span class="typed-text">Dream Car!</span></h1>
-        <p class="hero-supporting">Vehicle finance and motor insurance guidance for individuals and businesses across Mehsana and North Gujarat.</p>
+        <p class="hero-supporting" data-i18n="supporting">Vehicle finance and motor insurance guidance for individuals and businesses across Mehsana and North Gujarat.</p>
         <div class="hero-actions">
-            <a class="hero-cta hero-cta-primary" href="#contact" style="color:#fff3cf!important;-webkit-text-fill-color:#fff3cf!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important;">Request a Callback</a>
-            <a class="hero-cta hero-cta-secondary" href="#tools">Calculate Your EMI</a>
+            <a class="hero-cta hero-cta-primary" data-i18n="ctaPrimary" href="#contact" style="color:#fff3cf!important;-webkit-text-fill-color:#fff3cf!important;text-shadow:0 1px 2px rgba(0,0,0,.35)!important;">Request a Callback</a>
+            <a class="hero-cta hero-cta-secondary" data-i18n="ctaSecondary" href="#tools">Calculate Your EMI</a>
         </div>
         <div class="hero-trust-points" aria-label="Service highlights"><span>New &amp; Used Car Finance</span><span>Commercial Vehicles</span><span>Refinance Guidance</span><span>Motor Insurance</span></div>
         <div class="hero-showcase" aria-label="Heritage Auto Finance luxury vehicle showcase">
-            <img src="hero-showcase-art.png?v=20261024" alt="Heritage Auto Finance premium vehicle finance campaign featuring cars and family" class="hero-showcase-art" loading="eager" fetchpriority="high" decoding="async">
+            <picture>
+                <source srcset="assets/webp/hero-showcase-art.webp" type="image/webp">
+                <img src="hero-showcase-art.png?v=20261024d" alt="Heritage Auto Finance premium vehicle finance campaign featuring cars and family" class="hero-showcase-art" loading="eager" fetchpriority="high" decoding="async">
+            </picture>
             <div class="hero-art-overlay" aria-label="Vehicle finance services">
                 <span class="hero-art-eyebrow">THE HERITAGE ADVANTAGE</span>
                 <h2>Your Dream.<br><em>Your Drive.</em></h2>
@@ -192,8 +232,8 @@
                 </div>
                 <span class="hero-art-signature">HERITAGE <b>AUTO FINANCE</b></span>
             </div>
-            <div class="hero-showcase-chip hero-showcase-chip-left"><span class="hero-showcase-chip-icon" aria-hidden="true">✦</span><span><strong>Drive what moves you</strong><small>Vehicle finance guidance</small></span></div>
-            <div class="hero-showcase-chip hero-showcase-chip-right"><span class="hero-showcase-live-dot" aria-hidden="true"></span><span><strong>Made for your next move</strong><small>Mehsana · North Gujarat</small></span></div>
+            <div class="hero-showcase-chip hero-showcase-chip-left"><span class="hero-showcase-chip-icon" aria-hidden="true">✦</span><span><strong data-i18n-full="heroChip1Title">Drive what moves you</strong><small data-i18n-full="heroChip1Sub">Vehicle finance guidance</small></span></div>
+            <div class="hero-showcase-chip hero-showcase-chip-right"><span class="hero-showcase-live-dot" aria-hidden="true"></span><span><strong data-i18n-full="heroChip2Title">Made for your next move</strong><small data-i18n-full="heroChip2Sub">Mehsana · North Gujarat</small></span></div>
             <div class="hero-showcase-caption"><span>HERITAGE EXPERIENCE</span><b>Your journey. Your next chapter.</b></div>
         </div>
     </div>
@@ -201,19 +241,79 @@
     <!-- Live Stats Bar -->
     <div class="stats-bar reveal">
         <div class="stat-item">
-            <h3>Local</h3>
-            <p>Mehsana-Based Guidance</p>
+            <h3 data-i18n-full="stat1Title">Local</h3>
+            <p data-i18n-full="stat1Sub">Mehsana-Based Guidance</p>
         </div>
         <div class="stat-item">
-            <h3>Clear</h3>
-            <p>Step-by-Step Guidance</p>
+            <h3 data-i18n-full="stat2Title">Clear</h3>
+            <p data-i18n-full="stat2Sub">Step-by-Step Guidance</p>
         </div>
         <div class="stat-item">
-            <h3>Multiple</h3>
-            <p>Vehicle Finance Options</p>
+            <h3 data-i18n-full="stat3Title">Multiple</h3>
+            <p data-i18n-full="stat3Sub">Vehicle Finance Options</p>
         </div>
     </div>
 
+    <!-- Authentic DSA Channel Partner Section -->
+    <section id="dsa-partner" class="dsa-section reveal" aria-labelledby="dsa-title">
+        <div class="dsa-role-banner">
+            <div>
+                <span class="dsa-role-eyebrow" data-i18n-full="dsaEyebrow">Direct Selling Agent · Channel Partner</span>
+                <h3 id="dsa-title" data-i18n="dsaTitle">Multi-Lender Auto Finance &amp; Insurance Channel Partner</h3>
+                <p data-i18n="dsaSub">Clear guidance on lender comparisons, documentation, and processing steps for individuals and fleet owners across North Gujarat.</p>
+            </div>
+            <div class="dsa-role-points">
+                <div class="dsa-role-point"><strong data-i18n-full="dsaPt1Title">Lender Option Comparison</strong><span data-i18n-full="dsaPt1Desc">Understand interest-rate structures, tenure choices, and processing charges across available options.</span></div>
+                <div class="dsa-role-point"><strong data-i18n-full="dsaPt2Title">End-to-End File Coordination</strong><span data-i18n-full="dsaPt2Desc">Assistance from enquiry and checklist review through verification and delivery coordination.</span></div>
+                <div class="dsa-role-point"><strong data-i18n-full="dsaPt3Title">Transparent Advisory</strong><span data-i18n-full="dsaPt3Desc">Final eligibility, rates, sanction, and disbursal remain strictly subject to the lender or insurer.</span></div>
+            </div>
+        </div>
+
+        <div class="dsa-bento-grid">
+            <article class="dsa-bento-card is-wide">
+                <span class="dsa-index">01. PASSENGER VEHICLES</span>
+                <h3 data-i18n-full="dsaCard1Title">New Car Finance</h3>
+                <p data-i18n-full="dsaCard1Desc">Structured enquiry and documentation assistance for hatchbacks, sedans, SUVs, and electric passenger vehicles for salaried and self-employed buyers.</p>
+                <div class="dsa-meta-line">Typical enquiry tenure: 12 – 84 months · KYC + Income &amp; Dealer Quote</div>
+                <a class="dsa-card-link" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20I%20would%20like%20DSA%20guidance%20for%20new%20car%20finance." target="_blank" rel="noopener noreferrer">Enquire for New Car ↗</a>
+            </article>
+            <article class="dsa-bento-card is-wide">
+                <span class="dsa-index">02. PRE-OWNED &amp; VALUATION</span>
+                <h3 data-i18n-full="dsaCard2Title">Used Car Finance</h3>
+                <p data-i18n-full="dsaCard2Desc">Guidance on vehicle valuation expectations, RC verification readiness, hypothecation NOC checks, and lender options for pre-owned cars.</p>
+                <div class="dsa-meta-line">Vehicle age &amp; valuation dependent · RC + Insurance + Income Docs</div>
+                <a class="dsa-card-link" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20I%20would%20like%20guidance%20for%20used%20car%20finance." target="_blank" rel="noopener noreferrer">Enquire for Used Car ↗</a>
+            </article>
+            <article class="dsa-bento-card">
+                <span class="dsa-index">03. BUSINESS FLEET</span>
+                <h3 data-i18n-full="dsaCard3Title">Commercial Vehicles</h3>
+                <p data-i18n-full="dsaCard3Desc">Enquiry support for small commercial vehicles, tempos, trucks, tippers, and buses tailored to business cash-flow cycles.</p>
+                <div class="dsa-meta-line">New &amp; used commercial options</div>
+                <a class="dsa-card-link" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20I%20need%20commercial%20vehicle%20finance%20guidance." target="_blank" rel="noopener noreferrer">Fleet Enquiry ↗</a>
+            </article>
+            <article class="dsa-bento-card">
+                <span class="dsa-index">04. LIQUIDITY &amp; TRANSFER</span>
+                <h3 data-i18n-full="dsaCard4Title">Refinance &amp; Top-Up</h3>
+                <p data-i18n-full="dsaCard4Desc">Review whether restructuring your existing vehicle loan or checking top-up availability fits your financial goals.</p>
+                <div class="dsa-meta-line">Quick enquiry assistance</div>
+                <a class="dsa-card-link" href="#contact">Enquire for Refinance ↗</a>
+            </article>
+            <article class="dsa-bento-card">
+                <span class="dsa-index">05. PROTECTION DESK</span>
+                <h3 data-i18n-full="dsaCard5Title">Motor Insurance</h3>
+                <p data-i18n-full="dsaCard5Desc">Clear help comparing IDV, zero-dep add-ons, deductibles, NCB retention, and timely policy renewals for private &amp; commercial vehicles.</p>
+                <div class="dsa-meta-line">Private, fleet &amp; renewal assistance</div>
+                <a class="dsa-card-link" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20I%20need%20motor%20insurance%20assistance." target="_blank" rel="noopener noreferrer">Insurance Help ↗</a>
+            </article>
+        </div>
+
+        <div class="dsa-pipeline" aria-label="How our DSA process works">
+            <div class="dsa-stage"><span class="dsa-stage-num">STAGE 01</span><h4 data-i18n-full="stage1Title">Profile &amp; Need Review</h4><p data-i18n-full="stage1Desc">Share vehicle type, approximate budget, and whether you are salaried, self-employed, or a fleet owner.</p></div>
+            <div class="dsa-stage"><span class="dsa-stage-num">STAGE 02</span><h4 data-i18n-full="stage2Title">Option Comparison</h4><p data-i18n-full="stage2Desc">We walk you through suitable lender options, tenure trade-offs, and commonly applicable charges.</p></div>
+            <div class="dsa-stage"><span class="dsa-stage-num">STAGE 03</span><h4 data-i18n-full="stage3Title">File &amp; Verification</h4><p data-i18n-full="stage3Desc">Organize required KYC, income, and vehicle papers cleanly so lender review moves without delays.</p></div>
+            <div class="dsa-stage"><span class="dsa-stage-num">STAGE 04</span><h4 data-i18n-full="stage4Title">Sanction &amp; Delivery</h4><p data-i18n-full="stage4Desc">Once approved by the lender, coordinate agreement formalities and vehicle delivery next steps.</p></div>
+        </div>
+    </section>
 
     <!-- Compact service rail: visual navigation only; existing service sections stay intact -->
     <section class="service-rail reveal" aria-label="Explore our services">
@@ -269,74 +369,118 @@
 
         <!-- Category Buttons -->
         <div class="filter-tabs">
-            <button class="tab-btn active" onclick="filterPosters('all', event)">All Banners</button>
-            <button class="tab-btn" onclick="filterPosters('loans', event)">Loan Services</button>
-            <button class="tab-btn" onclick="filterPosters('insurance', event)">Insurance Plans</button>
+            <button type="button" class="tab-btn active" data-category="all">All Banners</button>
+            <button type="button" class="tab-btn" data-category="loans">Loan Services</button>
+            <button type="button" class="tab-btn" data-category="insurance">Insurance Plans</button>
         </div>
         
         <div class="poster-grid">
-            <div class="poster-item reveal loans"><img src="09.png" alt="New Car Finance" loading="lazy" decoding="async"></div>
-            <div class="poster-item reveal loans"><img src="10.png" alt="Commercial Vehicle Finance" loading="lazy" decoding="async"></div>
-            <div class="poster-item reveal loans"><img src="07.png" alt="Loan Against Car" loading="lazy" decoding="async"></div>
-            <div class="poster-item reveal loans"><img src="02.png" alt="Dream Vehicle Finance Support" loading="lazy" decoding="async"></div>
+            <div class="poster-item reveal loans"><picture><source srcset="assets/webp/09.webp" type="image/webp"><img src="09.png" alt="New Car Finance" loading="lazy" decoding="async"></picture></div>
+            <div class="poster-item reveal loans"><picture><source srcset="assets/webp/10.webp" type="image/webp"><img src="10.png" alt="Commercial Vehicle Finance" loading="lazy" decoding="async"></picture></div>
+            <div class="poster-item reveal loans"><picture><source srcset="assets/webp/07.webp" type="image/webp"><img src="07.png" alt="Loan Against Car" loading="lazy" decoding="async"></picture></div>
+            <div class="poster-item reveal loans"><picture><source srcset="assets/webp/02.webp" type="image/webp"><img src="02.png" alt="Dream Vehicle Finance Support" loading="lazy" decoding="async"></picture></div>
             
-            <div class="poster-item reveal insurance"><img src="04.png" alt="Life Insurance" loading="lazy" decoding="async"></div>
-            <div class="poster-item reveal insurance"><img src="05.png" alt="Health Insurance" loading="lazy" decoding="async"></div>
-            <div class="poster-item reveal insurance"><img src="08.png" alt="Car Insurance" loading="lazy" decoding="async"></div>
-            <div class="poster-item reveal insurance"><img src="06.png" alt="Commercial Vehicle Insurance" loading="lazy" decoding="async"></div>
+            <div class="poster-item reveal insurance"><picture><source srcset="assets/webp/04.webp" type="image/webp"><img src="04.png" alt="Life Insurance" loading="lazy" decoding="async"></picture></div>
+            <div class="poster-item reveal insurance"><picture><source srcset="assets/webp/05.webp" type="image/webp"><img src="05.png" alt="Health Insurance" loading="lazy" decoding="async"></picture></div>
+            <div class="poster-item reveal insurance"><picture><source srcset="assets/webp/08.webp" type="image/webp"><img src="08.png" alt="Car Insurance" loading="lazy" decoding="async"></picture></div>
+            <div class="poster-item reveal insurance"><picture><source srcset="assets/webp/06.webp" type="image/webp"><img src="06.png" alt="Commercial Vehicle Insurance" loading="lazy" decoding="async"></picture></div>
         </div>
     </div>
 
     <!-- Financial Tools Section -->
     <div id="tools" class="tools-wrapper reveal">
-        <h2 class="section-title" style="margin-top: 0;">Financial Calculators</h2>
-        <p class="section-subtitle">Estimate monthly repayments and explore a preliminary affordability illustration</p>
+        <h2 class="section-title" style="margin-top: 0;" data-i18n="toolsTitle">EMI Calculator</h2>
+        <p class="section-subtitle" data-i18n-full="calcSub">Quickly estimate your monthly vehicle loan EMI before enquiring</p>
         
         <!-- EMI Calculator Card -->
         <div class="calc-card">
-            <h3 style="color: #f4b41a; font-family: 'Playfair Display', serif; margin-top: 0; font-size: 1.5rem; margin-bottom: 25px;">Loan EMI Calculator</h3>
+            <h3 style="color: #f4b41a; font-family: 'Playfair Display', serif; margin-top: 0; font-size: 1.5rem; margin-bottom: 18px;" data-i18n-full="emiCardTitle">Loan EMI Calculator</h3>
+            <div class="calc-presets" role="group" aria-label="Quick vehicle loan presets">
+                <span class="calc-presets-label">Quick presets:</span>
+                <button type="button" class="calc-preset-btn is-active" data-preset="hatchback" aria-pressed="true">Hatchback · ₹5L</button>
+                <button type="button" class="calc-preset-btn" data-preset="suv" aria-pressed="false">Sedan / SUV · ₹12L</button>
+                <button type="button" class="calc-preset-btn" data-preset="commercial" aria-pressed="false">Commercial · ₹20L</button>
+                <button type="button" class="calc-preset-btn" data-preset="refinance" aria-pressed="false">Refinance · ₹4L</button>
+            </div>
             <div class="emi-input-group">
-                <label><span>Loan Amount (₹)</span> <span id="amountLabel" style="color:#f4b41a; font-weight:bold;">₹ 5,00,000</span></label>
-                <input type="range" id="loanAmount" aria-label="Loan amount in rupees" min="50000" max="5000000" step="50000" value="500000" oninput="calculateEMI()">
+                <div class="emi-control-row">
+                    <label for="loanAmount"><span>Loan Amount (₹)</span> <span id="amountLabel" style="color:#f4b41a; font-weight:bold;">₹ 5,00,000</span></label>
+                    <span class="emi-number-wrap"><span class="emi-number-prefix">₹</span><input type="number" id="loanAmountNum" class="emi-number-input" aria-label="Enter loan amount in rupees" min="50000" max="5000000" step="10000" value="500000"></span>
+                </div>
+                <input type="range" id="loanAmount" aria-label="Loan amount in rupees" min="50000" max="5000000" step="50000" value="500000">
             </div>
             
             <div class="emi-input-group">
-                <label><span>Interest Rate (% P.A.)</span> <span id="rateLabel" style="color:#f4b41a; font-weight:bold;">8.5 %</span></label>
-                <input type="range" id="interestRate" aria-label="Annual interest rate percentage" min="5" max="20" step="0.5" value="8.5" oninput="calculateEMI()">
+                <div class="emi-control-row">
+                    <label for="interestRate"><span>Interest Rate (% P.A.)</span> <span id="rateLabel" style="color:#f4b41a; font-weight:bold;">8.5 %</span></label>
+                    <span class="emi-number-wrap"><input type="number" id="interestRateNum" class="emi-number-input is-compact" aria-label="Enter annual interest rate percentage" min="5" max="20" step="0.1" value="8.5"><span class="emi-number-suffix">%</span></span>
+                </div>
+                <input type="range" id="interestRate" aria-label="Annual interest rate percentage" min="5" max="20" step="0.5" value="8.5">
             </div>
             
             <div class="emi-input-group">
-                <label><span>Loan Tenure (Months)</span> <span id="tenureLabel" style="color:#f4b41a; font-weight:bold;">60 Months</span></label>
-                <input type="range" id="loanTenure" aria-label="Loan tenure in months" min="12" max="84" step="12" value="60" oninput="calculateEMI()">
+                <div class="emi-control-row">
+                    <label for="loanTenure"><span>Loan Tenure (Months)</span> <span id="tenureLabel" style="color:#f4b41a; font-weight:bold;">60 Months</span></label>
+                    <span class="emi-number-wrap"><input type="number" id="loanTenureNum" class="emi-number-input is-compact" aria-label="Enter loan tenure in months" min="12" max="84" step="6" value="60"><span class="emi-number-suffix">mo</span></span>
+                </div>
+                <input type="range" id="loanTenure" aria-label="Loan tenure in months" min="12" max="84" step="12" value="60">
             </div>
 
             <div class="emi-result">
-                <h4>Your Estimated Monthly EMI</h4>
+                <h4 data-i18n-full="emiEstHeading">Your Estimated Monthly EMI</h4>
                 <h2 id="emiResult" aria-live="polite" aria-atomic="true">₹ 10,258</h2>
             </div>
             <p class="calculator-note">This is an estimate for planning only. Actual EMI, interest rate, fees and approval depend on the lender and your application.</p>
+
+            <div class="emi-visual-row">
+                <div class="emi-ring-stage" aria-label="Interactive 3D Principal versus Interest ring">
+                    <div class="emi-ring-canvas" id="emiRing3dCanvas"></div>
+                    <div class="emi-ring-center-label">
+                        <strong id="emiRingPctCenter">81%</strong>
+                        <span>Principal Share</span>
+                    </div>
+                </div>
+                <div class="emi-split-viz" aria-label="Principal versus interest share">
+                    <div class="emi-split-track" aria-hidden="true">
+                        <div class="emi-split-principal" id="emiSplitPrincipal"></div>
+                        <div class="emi-split-interest" id="emiSplitInterest"></div>
+                    </div>
+                    <div class="emi-split-legend">
+                        <span><i class="emi-split-swatch is-principal" aria-hidden="true"></i><b id="principalPctLabel">Principal 81%</b></span>
+                        <span><i class="emi-split-swatch is-interest" aria-hidden="true"></i><b id="interestPctLabel">Interest 19%</b></span>
+                    </div>
+                </div>
+            </div>
+
             <div class="emi-breakdown" aria-live="polite" aria-label="Estimated loan repayment summary">
                 <div><span>Principal amount</span><strong id="principalSummary">₹ 5,00,000</strong></div>
                 <div><span>Estimated total interest</span><strong id="interestSummary">₹ 1,15,480</strong></div>
                 <div><span>Total repayment</span><strong id="totalSummary">₹ 6,15,480</strong></div>
             </div>
-            <a class="emi-whatsapp-cta" id="emiWhatsApp" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20please%20help%20me%20understand%20my%20vehicle%20finance%20options." target="_blank" rel="noopener noreferrer">Discuss this estimate on WhatsApp <span aria-hidden="true">↗</span></a>
-        </div>
 
-        <!-- Loan Eligibility AI Checker Card -->
-        <div class="calc-card">
-            <h3 style="color: #f4b41a; font-family: 'Playfair Display', serif; margin-top: 0; font-size: 1.5rem; margin-bottom: 25px;">Indicative Loan Affordability</h3>
-            <div class="emi-input-group">
-                <label><span>Monthly Income (₹)</span> <span id="incomeLabel" style="color:#f4b41a; font-weight:bold;">₹ 40,000</span></label>
-                <input type="range" id="monthlyIncome" aria-label="Monthly income in rupees" min="15000" max="300000" step="5000" value="40000" oninput="calculateEligibility()">
+            <div class="tenure-compare" aria-label="Compare EMI across tenures">
+                <span class="tenure-compare-title">Compare tenure options (click to switch):</span>
+                <div class="tenure-compare-grid" id="tenureCompareGrid"></div>
             </div>
 
-            <div class="emi-result">
-                <h4>Illustrative Loan Amount (not an approval)</h4>
-                <h2 id="eligibleResult" aria-live="polite" aria-atomic="true">₹ 12,00,000</h2>
+            <div class="emi-actions-row">
+                <a class="emi-whatsapp-cta" id="emiWhatsApp" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20please%20help%20me%20understand%20my%20vehicle%20finance%20options." target="_blank" rel="noopener noreferrer" data-i18n-full="emiWaCta">Discuss this estimate on WhatsApp <span aria-hidden="true">↗</span></a>
+                <button type="button" class="emi-copy-btn" id="emiCopyBtn" data-i18n-full="emiCopyBtn">Copy Estimate</button>
             </div>
-            <p class="calculator-note">This simplified illustration multiplies monthly income by 30. It is not a lender eligibility calculation, loan offer or approval. Actual eligibility depends on the lender, income, existing obligations, credit profile and documents.</p>
+
+            <details class="schedule-details">
+                <summary>View year-by-year repayment schedule</summary>
+                <div class="schedule-table-wrap">
+                    <table class="schedule-table" aria-label="Illustrative yearly repayment schedule">
+                        <thead>
+                            <tr><th>Year</th><th>Principal Paid</th><th>Interest Paid</th><th>Balance Left</th></tr>
+                        </thead>
+                        <tbody id="scheduleBody"></tbody>
+                    </table>
+                </div>
+            </details>
         </div>
+
     </div>
 
     <!-- Why Work With Heritage -->
@@ -364,33 +508,33 @@
 
     <!-- FAQ Section -->
     <div class="reveal">
-        <h2 class="section-title">Frequently Asked Questions</h2>
-        <p class="section-subtitle">Aapke sawal, hamare jawab</p>
+        <h2 class="section-title" data-i18n-full="faqTitle">Frequently Asked Questions</h2>
+        <p class="section-subtitle" data-i18n-full="faqSub">Aapke sawal, hamare jawab</p>
         
         <div class="faq-section">
-            <div class="faq-item" role="button" tabindex="0" aria-expanded="false" aria-controls="faq-answer-1" onclick="toggleFaq(this)">
-                <div class="faq-question">Purani gaadi (Used Car) par kitna loan mil sakta hai? <span>▼</span></div>
-                <div class="faq-answer" id="faq-answer-1" role="region" aria-label="Purani gaadi (Used Car) par kitna loan mil sakta hai?">Hum used car finance ke liye enquiry aur documentation guidance dete hain. Loan amount gaadi ki valuation, documents, credit profile aur lender ke assessment par depend karta hai; approval guaranteed nahi hai.</div>
+            <div class="faq-item" role="button" tabindex="0" aria-expanded="false" aria-controls="faq-answer-1">
+                <div class="faq-question"><span data-i18n-full="faq1Q">Purani gaadi (Used Car) par kitna loan mil sakta hai?</span> <span>▼</span></div>
+                <div class="faq-answer" id="faq-answer-1" role="region" aria-label="Purani gaadi (Used Car) par kitna loan mil sakta hai?" data-i18n-full="faq1A">Hum used car finance ke liye enquiry aur documentation guidance dete hain. Loan amount gaadi ki valuation, documents, credit profile aur lender ke assessment par depend karta hai; approval guaranteed nahi hai.</div>
             </div>
-            <div class="faq-item" role="button" tabindex="0" aria-expanded="false" aria-controls="faq-answer-2" onclick="toggleFaq(this)">
-                <div class="faq-question">Loan approval mein kitna samay lagta hai? <span>▼</span></div>
-                <div class="faq-answer" id="faq-answer-2" role="region" aria-label="Loan approval mein kitna samay lagta hai?">Processing times vary by lender and application. Complete documents can help the lender review your application, but approval is not guaranteed.</div>
+            <div class="faq-item" role="button" tabindex="0" aria-expanded="false" aria-controls="faq-answer-2">
+                <div class="faq-question"><span data-i18n-full="faq2Q">Loan approval mein kitna samay lagta hai?</span> <span>▼</span></div>
+                <div class="faq-answer" id="faq-answer-2" role="region" aria-label="Loan approval mein kitna samay lagta hai?" data-i18n-full="faq2A">Processing times vary by lender and application. Complete documents can help the lender review your application, but approval is not guaranteed.</div>
             </div>
-            <div class="faq-item" role="button" tabindex="0" aria-expanded="false" aria-controls="faq-answer-3" onclick="toggleFaq(this)">
-                <div class="faq-question">Kya aap commercial vehicles (Jaise Truck/Bus) ko finance karte hain? <span>▼</span></div>
-                <div class="faq-answer" id="faq-answer-3" role="region" aria-label="Kya aap commercial vehicles (Jaise Truck/Bus) ko finance karte hain?">Hum chhote tempo se lekar trucks aur buses tak, commercial vehicle finance options ke liye enquiry aur documentation guidance dete hain. Final decision lender ke assessment par depend karta hai.</div>
+            <div class="faq-item" role="button" tabindex="0" aria-expanded="false" aria-controls="faq-answer-3">
+                <div class="faq-question"><span data-i18n-full="faq3Q">Kya aap commercial vehicles (Jaise Truck/Bus) ko finance karte hain?</span> <span>▼</span></div>
+                <div class="faq-answer" id="faq-answer-3" role="region" aria-label="Kya aap commercial vehicles (Jaise Truck/Bus) ko finance karte hain?" data-i18n-full="faq3A">Hum chhote tempo se lekar trucks aur buses tak, commercial vehicle finance options ke liye enquiry aur documentation guidance dete hain. Final decision lender ke assessment par depend karta hai.</div>
             </div>
-            <div class="faq-item" role="button" tabindex="0" aria-expanded="false" aria-controls="faq-answer-4" onclick="toggleFaq(this)">
-                <div class="faq-question">Motor insurance mein kya check karna chahiye? <span>▼</span></div>
-                <div class="faq-answer" id="faq-answer-4" role="region" aria-label="Motor insurance mein kya check karna chahiye?">Policy ka coverage, exclusions, deductible, insured declared value, add-ons aur renewal date dhyan se check karein. Exact benefits insurer aur policy terms par depend karte hain.</div>
+            <div class="faq-item" role="button" tabindex="0" aria-expanded="false" aria-controls="faq-answer-4">
+                <div class="faq-question"><span data-i18n-full="faq4Q">Motor insurance mein kya check karna chahiye?</span> <span>▼</span></div>
+                <div class="faq-answer" id="faq-answer-4" role="region" aria-label="Motor insurance mein kya check karna chahiye?" data-i18n-full="faq4A">Policy ka coverage, exclusions, deductible, insured declared value, add-ons aur renewal date dhyan se check karein. Exact benefits insurer aur policy terms par depend karte hain.</div>
             </div>
         </div>
     </div>
 
     <!-- Quick service enquiry paths -->
     <section class="enquiry-paths reveal" aria-labelledby="enquiry-paths-title">
-        <h2 class="section-title" id="enquiry-paths-title">What Can We Help You With?</h2>
-        <p class="section-subtitle">Choose an enquiry type to start a WhatsApp conversation with the right context.</p>
+        <h2 class="section-title" id="enquiry-paths-title" data-i18n-full="enquiryPathsTitle">What Can We Help You With?</h2>
+        <p class="section-subtitle" data-i18n-full="enquiryPathsSub">Choose an enquiry type to start a WhatsApp conversation with the right context.</p>
         <div class="enquiry-path-grid">
             <a class="enquiry-path" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20I%20want%20to%20enquire%20about%20new%20car%20finance." target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🚘</span><strong>New Car Finance</strong><small>Explore available options</small><b>Start enquiry ↗</b></a>
             <a class="enquiry-path" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20I%20want%20to%20enquire%20about%20used%20car%20finance." target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🔑</span><strong>Used Car Finance</strong><small>Understand documents and options</small><b>Start enquiry ↗</b></a>
@@ -402,22 +546,38 @@
         <p class="enquiry-path-note">Please do not send Aadhaar, PAN, bank details or other sensitive documents through an initial WhatsApp message. Final finance and insurance decisions remain with the relevant lender or insurer.</p>
     </section>
 
-    <!-- Direct WhatsApp Lead Form -->
+    <!-- Direct CRM Enquiry Form -->
     <div id="contact" class="lead-form-section reveal">
         <div class="form-container">
-            <p class="lead-form-eyebrow">YOUR NEXT STEP</p>
-            <h3>Request A Free Callback</h3>
-            <p class="lead-form-intro">Tell us what you need. We’ll help you understand the next steps for your vehicle finance or insurance enquiry.</p>
-            <div class="lead-form-assurances" aria-label="Enquiry information"><span><b aria-hidden="true">✓</b> No-obligation enquiry</span><span><b aria-hidden="true">↗</b> You review before sending</span><span><b aria-hidden="true">⌑</b> No document upload needed</span></div><div class="direct-wa-enquiry">
-<h4>Prefer WhatsApp? Send your enquiry directly</h4>
-<p>Fill in these details and WhatsApp will open with your message ready to send. Nothing is sent until you press Send in WhatsApp.</p>
-<form id="directWhatsAppEnquiry" class="direct-wa-form">
-<label for="waEnquiryName">Your name</label><input id="waEnquiryName" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Enter your name">
-<label for="waEnquiryPhone">Mobile number</label><input id="waEnquiryPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="18" pattern="[+0-9 ()-]{8,18}" required placeholder="Enter your mobile number">
-<label for="waEnquiryType">What do you need help with?</label><select id="waEnquiryType" name="enquiryType" required><option value="">Choose an enquiry</option><option>New Car Finance</option><option>Used Car Finance</option><option>Vehicle Refinance</option><option>Commercial Vehicle Finance</option><option>Motor Insurance</option><option>Other enquiry</option></select>
-<label for="waEnquiryMessage">Message (optional)</label><textarea id="waEnquiryMessage" name="message" rows="2" maxlength="500" placeholder="Tell us briefly what you need"></textarea>
-<button type="submit">Continue to WhatsApp ↗</button><p id="waEnquiryStatus" class="direct-wa-status" role="status" aria-live="polite"></p>
-</form></div>
+            <p class="lead-form-eyebrow" data-i18n-full="contactEyebrow">YOUR NEXT STEP</p>
+            <h3 data-i18n="contactTitle">Request A Free Callback</h3>
+            <p class="lead-form-intro" data-i18n-full="contactIntro">Tell us what you need. We’ll help you understand the next steps for your vehicle finance or insurance enquiry.</p>
+            <div class="lead-form-assurances" aria-label="Enquiry information"><span><b aria-hidden="true">✓</b> No-obligation enquiry</span><span><b aria-hidden="true">⚡</b> Direct CRM submission</span><span><b aria-hidden="true">⌑</b> No document upload needed</span></div>
+            <div class="direct-wa-enquiry">
+                <h4 data-i18n-full="waFormHeading">Enquiry Form — Get a Callback</h4>
+                <p data-i18n-full="waFormSub">Submit your details below and our Mehsana team will receive your enquiry directly and call you back.</p>
+                <form id="directWhatsAppEnquiry" class="direct-wa-form" data-mode="crm">
+                    <label for="waEnquiryName" data-i18n-full="waNameLbl">Your name</label>
+                    <input id="waEnquiryName" name="name" type="text" autocomplete="name" maxlength="80" required placeholder="Enter your name">
+                    <label for="waEnquiryPhone" data-i18n-full="waPhoneLbl">Mobile number</label>
+                    <input id="waEnquiryPhone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="18" pattern="[+0-9 ()-]{8,18}" required placeholder="Enter 10-digit mobile number">
+                    <label for="waEnquiryCity" data-i18n-full="waCityLbl">City / Town (optional)</label>
+                    <input id="waEnquiryCity" name="city" type="text" maxlength="60" placeholder="e.g., Mehsana, Unjha, Patan">
+                    <label for="waEnquiryType" data-i18n-full="waTypeLbl">What do you need help with?</label>
+                    <select id="waEnquiryType" name="enquiryType" required><option value="">Choose an enquiry</option><option>New Car Finance</option><option>Used Car Finance</option><option>Vehicle Refinance</option><option>Commercial Vehicle Finance</option><option>Motor Insurance</option><option>Other enquiry</option></select>
+                    <label for="waEnquiryAmount" data-i18n-full="waAmountLbl">Approx. Loan Amount (₹, optional)</label>
+                    <input id="waEnquiryAmount" name="loanAmount" type="number" min="0" max="100000000" step="10000" inputmode="numeric" placeholder="e.g., 500000">
+                    <label for="waEnquiryMessage" data-i18n-full="waMsgLbl">Message / Vehicle Details (optional)</label>
+                    <textarea id="waEnquiryMessage" name="message" rows="2" maxlength="500" placeholder="e.g., Swift 2022, preferred callback time"></textarea>
+                    <div class="haf-hp-field" aria-hidden="true">
+                        <label for="waEnquiryWebsite">Website</label>
+                        <input id="waEnquiryWebsite" name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+                    <div id="waPrivacyWarning" class="wa-privacy-warning" role="alert" hidden>For your safety, it looks like your message may include a sensitive ID number, PAN, OTP, or password. Please remove it before continuing.</div>
+                    <button type="submit" id="waEnquirySubmitBtn" data-i18n-full="waSubmitBtn">Submit Enquiry</button>
+                    <p id="waEnquiryStatus" class="direct-wa-status" role="status" aria-live="polite"></p>
+                </form>
+            </div>
           <p class="form-privacy-note">We use the details you submit to respond to your enquiry. Please review our <a href="privacy-policy.html">Privacy Policy</a>. Do not submit Aadhaar, PAN, bank account details or other sensitive documents through this initial enquiry form.</p>
         </div>
     </div>
@@ -432,16 +592,42 @@
       <a href="tel:+917600211085"><span aria-hidden="true">☎</span><span><strong>7600211085</strong><small>Request a callback</small></span></a>
     </div>
 
+    <!-- Dedicated Local SEO Guides -->
+    <section class="local-guides-section reveal" aria-labelledby="local-guides-title">
+        <h2 class="section-title" id="local-guides-title" data-i18n-full="guidesTitle">North Gujarat Finance &amp; Insurance Guides</h2>
+        <p class="section-subtitle" data-i18n-full="guidesSub">Explore focused local assistance pages for Mehsana and surrounding towns</p>
+        <div class="local-guides-grid">
+            <a class="local-guide-card" href="used-car-loan-mehsana.html">
+                <span>Local Guide · Mehsana</span>
+                <h3 data-i18n-full="guide1Title">Used Car Loan Assistance in Mehsana</h3>
+                <p data-i18n-full="guide1Desc">Understand RC checks, valuation expectations, hypothecation NOC steps, and commonly requested documents.</p>
+                <b data-i18n-full="guide1Link">Read Used Car Guide →</b>
+            </a>
+            <a class="local-guide-card" href="commercial-vehicle-finance-north-gujarat.html">
+                <span>Fleet Guide · North Gujarat</span>
+                <h3 data-i18n-full="guide2Title">Commercial Vehicle Finance Guidance</h3>
+                <p data-i18n-full="guide2Desc">Enquiry support for small commercial vehicles, tempos, trucks, tippers, and buses across Mehsana, Patan, and Unjha.</p>
+                <b data-i18n-full="guide2Link">Read Fleet Finance Guide →</b>
+            </a>
+            <a class="local-guide-card" href="motor-insurance-renewal-gujarat.html">
+                <span>Insurance Desk · Gujarat</span>
+                <h3 data-i18n-full="guide3Title">Motor Insurance &amp; Renewal Guide</h3>
+                <p data-i18n-full="guide3Desc">Review IDV, zero-dep add-ons, NCB protection, exclusions, and lapse inspection tips before renewing your policy.</p>
+                <b data-i18n-full="guide3Link">Read Insurance Guide →</b>
+            </a>
+        </div>
+    </section>
+
     </main>
 
     <!-- Footer -->
     <footer>
-        <h2 style="color: #f4b41a; font-size: 2.2rem; margin-bottom: 15px; font-family: 'Great Vibes', cursive;">Trusted Today, Together Tomorrow.</h2>
-        <a href="tel:7600211085" class="contact-btn">📞 7600211085</a>
+        <h2 class="footer-tagline" data-i18n-full="footerTagline">Trusted Today, Together Tomorrow.</h2>
+        <a href="tel:+917600211085" class="contact-btn">📞 7600211085</a>
         <button type="button" class="site-share-button" id="siteShareButton" aria-label="Share Heritage Auto Finance website">↗ Share Website</button>
         <p class="service-area">📍 <strong>Serving:</strong> Mehsana, Gujarat & North Gujarat</p>
         <p class="site-disclaimer">Heritage Auto Finance provides enquiry and documentation assistance. Loan eligibility, interest rates, sanction, disbursal and insurance coverage are subject to the relevant lender or insurer's terms and approval.</p>
-        <div class="footer-legal" aria-label="Legal information"><a href="privacy-policy.html">Privacy Policy</a><span aria-hidden="true">•</span><a href="terms.html">Terms &amp; Conditions</a><span aria-hidden="true">•</span><a href="sitemap.xml">Sitemap</a></div>
+        <div class="footer-legal" aria-label="Legal information"><a href="privacy-policy.html">Privacy Policy</a><span aria-hidden="true">•</span><a href="terms.html">Terms &amp; Conditions</a><span aria-hidden="true">•</span><a href="sitemap.xml">Sitemap</a><span aria-hidden="true">•</span><a href="admin.html" data-i18n-full="footerAdmin">Admin Portal</a></div>
         <p style="color: #777; font-size: 0.85rem; margin-top: 20px; letter-spacing: 1px;">&copy; 2026 HERITAGE AUTO FINANCE. ALL RIGHTS RESERVED.</p>
     </footer>
 
@@ -452,50 +638,28 @@
         <a href="#contact" class="mobile-action-callback"><span aria-hidden="true">↗</span> Callback</a>
     </div>
 
-    <!-- Interactive Scripts -->
-    <script src="app.js?v=20261025-letter-by-letter-desktop" defer></script>
-    <script src="lead-tracking.js?v=20261022-1" defer></script>
-    <script>
-      // Defensive cleanup: the site uses its own WhatsApp enquiry form, never a third-party embedded lead form.
-      document.addEventListener("DOMContentLoaded", function () {
-        document.querySelectorAll(
-          '.hs-form-frame, [class*="hs-form"], iframe[src*="hsforms.net"], iframe[src*="hubspot"], script[src*="hsforms.net"], script[src*="hs-scripts.com"]'
-        ).forEach(function (node) { node.remove(); });
-        document.querySelectorAll("body *").forEach(function (node) {
-          if (node.children.length === 0 && /create your own free forms to generate leads from your website/i.test(node.textContent || "")) {
-            const container = node.closest(".hs-form-frame, .hs-form, [class*='hs-form'], section, div");
-            if (container && !container.querySelector("#directWhatsAppEnquiry")) container.remove();
-          }
-        });
-      });
-    </script>
+    <!-- iOS Install Guide Dialog -->
+    <dialog id="pwaIosDialog" class="pwa-ios-dialog" aria-labelledby="pwaIosTitle">
+        <h3 id="pwaIosTitle">Install on iPhone / iPad</h3>
+        <p>1. Tap the <strong>Share</strong> icon in Safari's bottom toolbar.</p>
+        <p>2. Scroll down and tap <strong>Add to Home Screen</strong> to keep Heritage Auto Finance one tap away.</p>
+        <button type="button" class="pwa-ios-close" id="pwaIosClose">Got it</button>
+    </dialog>
 
-    <script>
-      // Desktop flashlight glow follows the real mouse pointer. No ring; native cursor remains visible.
-      (function () {
-        const finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-        if (!finePointer) return;
-        const glow = document.createElement("span");
-        glow.className = "haf-cursor-glow";
-        glow.setAttribute("aria-hidden", "true");
-        document.body.appendChild(glow);
-        let x = -500, y = -500, raf = 0;
-        function render() {
-          glow.style.transform = "translate3d(" + (x - 140) + "px," + (y - 140) + "px,0)";
-          raf = 0;
-        }
-        document.addEventListener("pointermove", function (event) {
-          if (event.pointerType !== "mouse") return;
-          x = event.clientX;
-          y = event.clientY;
-          glow.classList.add("is-visible");
-          if (!raf) raf = requestAnimationFrame(render);
-        }, { passive: true });
-        document.addEventListener("pointerleave", function () {
-          glow.classList.remove("is-visible");
-        });
-      })();
-    </script>
+    <!-- Offline Mode Toast -->
+    <div id="hafOfflineBanner" class="haf-offline-banner" role="status" aria-live="polite" hidden>
+        <span class="haf-offline-dot" aria-hidden="true"></span>
+        <span>Offline Mode — cached calculators remain available.</span>
+    </div>
+
+    <!-- Interactive Scripts -->
+    <script src="app.js?v=20261221-crm2" defer></script>
+    <script src="lead-tracking.js?v=20261220-3d1" defer></script>
+    <script src="dsa-features.js?v=20261221-clean2" defer></script>
+    <script src="suite-pro.js?v=20261221-clean2" defer></script>
+    <script src="i18n-full.js?v=20261221-clean2" defer></script>
+    <script type="module" src="crm-bridge.js?v=20261221-alert1"></script>
+    <script type="module" src="three-experience.js?v=20261221-clean"></script>
 
 </body>
 </html>

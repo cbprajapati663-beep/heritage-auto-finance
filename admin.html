@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <meta name="theme-color" content="#090510">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <title>Admin CRM Dashboard | Heritage Auto Finance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&amp;family=Poppins:wght@400;500;600;700&amp;display=swap">
+    <link rel="stylesheet" href="admin.css?v=20261221-p2">
+</head>
+<body class="admin-body">
+    <header class="admin-header">
+        <a href="./" class="admin-brand">
+            <img src="logo.png?v=20261024-official-logo" alt="Heritage Auto Finance">
+            <span><strong>Heritage Auto Finance</strong><small>Admin Lead CRM &amp; Renewal Desk</small></span>
+        </a>
+        <div class="admin-header-actions">
+            <span class="admin-user-pill" id="adminUserEmail" hidden></span>
+            <button type="button" class="admin-btn" id="adminRefreshBtn" hidden>↻ Refresh</button>
+            <a href="./" class="admin-btn">← Website</a>
+            <button type="button" class="admin-btn" id="adminSignOutBtn" hidden>Sign Out</button>
+        </div>
+    </header>
+
+    <main class="admin-main">
+        <!-- Sign-in View -->
+        <section id="adminAuthView" class="admin-auth-card">
+            <h1>Admin Sign In</h1>
+            <p>Access customer enquiries, insurance renewal reminders, and dealer referrals securely using your authorized Google account.</p>
+            <button type="button" class="admin-btn-primary" id="adminGoogleSignInBtn">Sign in with Google</button>
+            <div class="admin-error-box" id="adminAuthError" hidden></div>
+        </section>
+
+        <!-- CRM Console View -->
+        <section id="adminAppView" hidden>
+            <div class="admin-kpi-grid">
+                <div class="admin-kpi"><span>Total Enquiries</span><strong id="kpiLeads">0</strong></div>
+                <div class="admin-kpi is-alert"><span>New / Pending Follow-up</span><strong id="kpiPending">0</strong></div>
+                <div class="admin-kpi is-alert"><span>Renewals Due (≤ 30 Days)</span><strong id="kpiRenewalsDue">0</strong></div>
+                <div class="admin-kpi is-mint"><span>Dealer Referrals</span><strong id="kpiReferrals">0</strong></div>
+            </div>
+
+            <div class="admin-tabs" role="tablist" aria-label="CRM sections">
+                <button type="button" class="admin-tab is-active" role="tab" aria-selected="true" data-admin-tab="leads">Leads &amp; Enquiries</button>
+                <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="renewals">Insurance Renewals</button>
+                <button type="button" class="admin-tab" role="tab" aria-selected="false" data-admin-tab="referrals">Dealer Referrals</button>
+            </div>
+
+            <!-- TAB 1: LEADS -->
+            <div id="tabLeads" class="admin-panel-card">
+                <div class="admin-toolbar">
+                    <div class="admin-toolbar-group">
+                        <input type="search" id="leadSearchInput" class="admin-input" placeholder="Search name, phone, city...">
+                        <select id="leadStatusFilter" class="admin-select" aria-label="Filter leads by status">
+                            <option value="all">All Statuses</option>
+                            <option value="New">New</option>
+                            <option value="Follow-up">Follow-up</option>
+                            <option value="Docs Pending">Docs Pending</option>
+                            <option value="Sanctioned">Sanctioned</option>
+                            <option value="Closed">Closed</option>
+                        </select>
+                    </div>
+                    <div class="admin-toolbar-group">
+                        <button type="button" class="admin-btn" id="toggleAddLeadBtn">+ Add Lead</button>
+                        <button type="button" class="admin-btn-primary" id="exportLeadsCsvBtn">Export CSV</button>
+                    </div>
+                </div>
+
+                <form id="addLeadForm" class="admin-panel-card" hidden style="background:rgba(9,5,16,0.7);">
+                    <div class="admin-form-grid">
+                        <input type="text" id="newLeadName" class="admin-input" required minlength="2" maxlength="80" placeholder="Customer name">
+                        <input type="tel" id="newLeadPhone" class="admin-input" required maxlength="20" placeholder="Mobile number">
+                        <select id="newLeadType" class="admin-select">
+                            <option>New Car Finance</option>
+                            <option>Used Car Finance</option>
+                            <option>Commercial Vehicle Finance</option>
+                            <option>Vehicle Refinance</option>
+                            <option>Motor Insurance</option>
+                            <option>Other enquiry</option>
+                        </select>
+                        <input type="text" id="newLeadCity" class="admin-input" maxlength="60" placeholder="City (e.g. Mehsana)">
+                    </div>
+                    <div class="admin-toolbar" style="margin-top:10px; margin-bottom:0;">
+                        <input type="text" id="newLeadMsg" class="admin-input" maxlength="500" placeholder="Optional note" style="flex:1; min-width:220px;">
+                        <button type="submit" class="admin-btn-primary">Save Lead</button>
+                    </div>
+                </form>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Customer</th><th>Enquiry &amp; Source</th><th>Details</th><th>Status &amp; Note</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="leadsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 2: INSURANCE RENEWALS -->
+            <div id="tabRenewals" class="admin-panel-card" hidden>
+                <form id="addRenewalForm" class="admin-panel-card" style="background:rgba(9,5,16,0.7); margin-bottom:16px;">
+                    <div class="admin-form-grid">
+                        <input type="text" id="renName" class="admin-input" required minlength="2" maxlength="80" placeholder="Policy holder name">
+                        <input type="tel" id="renPhone" class="admin-input" required maxlength="20" placeholder="Mobile number">
+                        <input type="text" id="renVehicle" class="admin-input" required minlength="2" maxlength="80" placeholder="Vehicle (e.g. Creta SX)">
+                        <input type="text" id="renReg" class="admin-input" maxlength="24" placeholder="Reg No (e.g. GJ02 XX 1234)">
+                        <select id="renPolicyType" class="admin-select">
+                            <option>Private Car</option>
+                            <option>Commercial Vehicle</option>
+                            <option>Two-Wheeler</option>
+                            <option>Fleet Policy</option>
+                        </select>
+                        <input type="text" id="renInsurer" class="admin-input" maxlength="60" placeholder="Insurer name (optional)">
+                        <input type="date" id="renExpiry" class="admin-input" required aria-label="Policy expiry date">
+                        <button type="submit" class="admin-btn-primary">+ Add Renewal</button>
+                    </div>
+                </form>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Policy Holder</th><th>Vehicle &amp; Policy</th><th>Expiry &amp; Urgency</th><th>Status</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="renewalsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TAB 3: DEALER REFERRALS -->
+            <div id="tabReferrals" class="admin-panel-card" hidden>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead>
+                            <tr><th>Dealer / Showroom</th><th>Customer Referred</th><th>Service &amp; Amount</th><th>Status &amp; Note</th><th>Actions</th></tr>
+                        </thead>
+                        <tbody id="referralsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="adminToast" class="admin-status-toast" role="status" aria-live="polite" hidden></div>
+
+    <script type="module" src="admin.js?v=20261221-p2"></script>
+</body>
+</html>

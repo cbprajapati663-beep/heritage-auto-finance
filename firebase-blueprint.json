@@ -1,0 +1,139 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "Admin User",
+      "description": "Trusted administrator UID allowed to manage CRM records.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified administrator email."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was added."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Lead": {
+      "title": "Customer Lead",
+      "description": "Vehicle finance or insurance enquiry submitted from the Heritage Auto Finance website or added by admin.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[+0-9 ()\\-]{8,20}$" },
+        "enquiryType": {
+          "type": "string",
+          "enum": [
+            "New Car Finance",
+            "Used Car Finance",
+            "Vehicle Refinance",
+            "Commercial Vehicle Finance",
+            "Motor Insurance",
+            "Other enquiry"
+          ],
+          "maxLength": 50
+        },
+        "city": { "type": "string", "maxLength": 60 },
+        "profile": { "type": "string", "maxLength": 40 },
+        "vehiclePrice": { "type": "number" },
+        "downPaymentPct": { "type": "number" },
+        "monthlyIncome": { "type": "number" },
+        "message": { "type": "string", "maxLength": 600 },
+        "source": {
+          "type": "string",
+          "enum": ["whatsapp_form", "eligibility_wizard", "manual_admin"],
+          "maxLength": 30
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Follow-up", "Docs Pending", "Sanctioned", "Closed"],
+          "maxLength": 24
+        },
+        "adminNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "phone", "enquiryType", "source", "status", "createdAt", "updatedAt"]
+    },
+    "InsuranceRenewal": {
+      "title": "Insurance Renewal Reminder",
+      "description": "Admin-managed motor insurance renewal tracking record.",
+      "type": "object",
+      "properties": {
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "phone": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[+0-9 ()\\-]{8,20}$" },
+        "vehicleLabel": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "regNumber": { "type": "string", "maxLength": 24 },
+        "policyType": {
+          "type": "string",
+          "enum": ["Private Car", "Commercial Vehicle", "Two-Wheeler", "Fleet Policy"],
+          "maxLength": 30
+        },
+        "insurer": { "type": "string", "maxLength": 60 },
+        "expiryDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "status": {
+          "type": "string",
+          "enum": ["Upcoming", "Reminded", "Renewed", "Lapsed"],
+          "maxLength": 20
+        },
+        "notes": { "type": "string", "maxLength": 400 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["customerName", "phone", "vehicleLabel", "policyType", "expiryDate", "status", "createdBy", "createdAt", "updatedAt"]
+    },
+    "DealerReferral": {
+      "title": "Dealer Referral",
+      "description": "Customer referral submitted by a car dealer, showroom, or broker partner.",
+      "type": "object",
+      "properties": {
+        "dealerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "dealerPhone": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[+0-9 ()\\-]{8,20}$" },
+        "showroomName": { "type": "string", "maxLength": 100 },
+        "city": { "type": "string", "maxLength": 60 },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "customerPhone": { "type": "string", "minLength": 8, "maxLength": 20, "pattern": "^[+0-9 ()\\-]{8,20}$" },
+        "enquiryType": {
+          "type": "string",
+          "enum": ["New Car Finance", "Used Car Finance", "Commercial Vehicle Finance", "Vehicle Refinance", "Motor Insurance"],
+          "maxLength": 50
+        },
+        "approxAmount": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 500 },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Contacted", "Docs Pending", "Sanctioned", "Closed"],
+          "maxLength": 24
+        },
+        "adminNotes": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dealerName", "dealerPhone", "customerName", "customerPhone", "enquiryType", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin role allowlist documents. Client writes are denied."
+    },
+    "/leads/{leadId}": {
+      "schema": { "$ref": "#/entities/Lead" },
+      "description": "Customer enquiries. Public create (status strictly 'New'); read/list/update/delete strictly admin-only."
+    },
+    "/renewals/{renewalId}": {
+      "schema": { "$ref": "#/entities/InsuranceRenewal" },
+      "description": "Insurance renewal reminders. Strictly admin-only read/list/create/update/delete."
+    },
+    "/dealerReferrals/{refId}": {
+      "schema": { "$ref": "#/entities/DealerReferral" },
+      "description": "Dealer and broker referrals. Public create (status strictly 'New'); read/list/update/delete strictly admin-only."
+    }
+  }
+}

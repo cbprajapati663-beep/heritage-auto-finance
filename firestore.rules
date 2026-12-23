@@ -1,0 +1,201 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        request.auth.token.email == 'cbprajapati663@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isOptionalBoundedString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isOptionalBoundedNumber(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isValidPhone(val) {
+      return val is string && val.size() >= 8 && val.size() <= 20 && val.matches('^[+0-9 ()\\-]{8,20}$');
+    }
+
+    function isValidLead(data) {
+      return data.keys().hasAll(['name', 'phone', 'enquiryType', 'source', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'name', 'phone', 'enquiryType', 'city', 'profile',
+          'vehiclePrice', 'downPaymentPct', 'monthlyIncome',
+          'message', 'source', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && isValidPhone(data.phone)
+        && data.enquiryType in [
+          'New Car Finance',
+          'Used Car Finance',
+          'Vehicle Refinance',
+          'Commercial Vehicle Finance',
+          'Motor Insurance',
+          'Other enquiry'
+        ]
+        && isOptionalBoundedString(data, 'city', 60)
+        && isOptionalBoundedString(data, 'profile', 40)
+        && isOptionalBoundedNumber(data, 'vehiclePrice', 0, 100000000)
+        && isOptionalBoundedNumber(data, 'downPaymentPct', 0, 100)
+        && isOptionalBoundedNumber(data, 'monthlyIncome', 0, 100000000)
+        && isOptionalBoundedString(data, 'message', 600)
+        && data.source in ['whatsapp_form', 'eligibility_wizard', 'manual_admin']
+        && data.status in ['New', 'Follow-up', 'Docs Pending', 'Sanctioned', 'Closed']
+        && isOptionalBoundedString(data, 'adminNotes', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRenewal(data) {
+      return data.keys().hasAll(['customerName', 'phone', 'vehicleLabel', 'policyType', 'expiryDate', 'status', 'createdBy', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'customerName', 'phone', 'vehicleLabel', 'regNumber', 'policyType',
+          'insurer', 'expiryDate', 'status', 'notes', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80
+        && isValidPhone(data.phone)
+        && data.vehicleLabel is string && data.vehicleLabel.size() >= 2 && data.vehicleLabel.size() <= 80
+        && isOptionalBoundedString(data, 'regNumber', 24)
+        && data.policyType in ['Private Car', 'Commercial Vehicle', 'Two-Wheeler', 'Fleet Policy']
+        && isOptionalBoundedString(data, 'insurer', 60)
+        && data.expiryDate is string && data.expiryDate.size() == 10 && data.expiryDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+        && data.status in ['Upcoming', 'Reminded', 'Renewed', 'Lapsed']
+        && isOptionalBoundedString(data, 'notes', 400)
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDealerReferral(data) {
+      return data.keys().hasAll(['dealerName', 'dealerPhone', 'customerName', 'customerPhone', 'enquiryType', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'dealerName', 'dealerPhone', 'showroomName', 'city',
+          'customerName', 'customerPhone', 'enquiryType', 'approxAmount',
+          'notes', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.dealerName is string && data.dealerName.size() >= 2 && data.dealerName.size() <= 80
+        && isValidPhone(data.dealerPhone)
+        && isOptionalBoundedString(data, 'showroomName', 100)
+        && isOptionalBoundedString(data, 'city', 60)
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 80
+        && isValidPhone(data.customerPhone)
+        && data.enquiryType in [
+          'New Car Finance',
+          'Used Car Finance',
+          'Commercial Vehicle Finance',
+          'Vehicle Refinance',
+          'Motor Insurance'
+        ]
+        && isOptionalBoundedNumber(data, 'approxAmount', 0, 100000000)
+        && isOptionalBoundedString(data, 'notes', 500)
+        && data.status in ['New', 'Contacted', 'Docs Pending', 'Sanctioned', 'Closed']
+        && isOptionalBoundedString(data, 'adminNotes', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Trusted admin UID records — strictly read-only from client.
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerified() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Customer enquiries / leads: public create-only (strict schema); admin manages all reads/updates/deletes.
+    match /leads/{leadId} {
+      allow get: if isValidId(leadId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(leadId)
+        && isValidLead(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().status == 'New'
+            && incoming().source in ['whatsapp_form', 'eligibility_wizard']
+            && (!('adminNotes' in incoming()) || incoming().adminNotes == ''))
+          || isAdmin()
+        );
+      allow update: if isValidId(leadId)
+        && isValidLead(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'city', 'enquiryType', 'message', 'updatedAt']);
+      allow delete: if isValidId(leadId) && isAdmin();
+    }
+
+    // Insurance renewal reminders: strictly admin-only.
+    match /renewals/{renewalId} {
+      allow get: if isValidId(renewalId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(renewalId)
+        && isValidRenewal(incoming())
+        && isAdmin()
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(renewalId)
+        && isValidRenewal(incoming())
+        && isAdmin()
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName', 'phone', 'vehicleLabel', 'regNumber', 'policyType',
+          'insurer', 'expiryDate', 'status', 'notes', 'updatedAt'
+        ]);
+      allow delete: if isValidId(renewalId) && isAdmin();
+    }
+
+    // Dealer & broker referrals: public create-only (strict schema); admin manages all reads/updates/deletes.
+    match /dealerReferrals/{refId} {
+      allow get: if isValidId(refId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(refId)
+        && isValidDealerReferral(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          (incoming().status == 'New'
+            && (!('adminNotes' in incoming()) || incoming().adminNotes == ''))
+          || isAdmin()
+        );
+      allow update: if isValidId(refId)
+        && isValidDealerReferral(incoming())
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'approxAmount', 'notes', 'updatedAt']);
+      allow delete: if isValidId(refId) && isAdmin();
+    }
+  }
+}
