@@ -1,7 +1,11 @@
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { validateLeadAlertPayload, dispatchLeadAlert } from "./lib/lead-alert.js";
+import {
+  validateLeadAlertPayload,
+  dispatchLeadAlert,
+  getAlertConfigSummary,
+} from "./lib/lead-alert.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,12 +23,62 @@ const notFoundFile = path.join(rootDir, "404.html");
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
-// Enforce read-only HTTP methods for static routes; allow POST only on /api/lead-alert.
+const DEFAULT_ALLOWED_ALERT_ORIGINS = [
+  "https://heritageautofinance.in",
+  "https://www.heritageautofinance.in",
+];
+
+function buildAllowedAlertOrigins() {
+  const allowed = new Set(DEFAULT_ALLOWED_ALERT_ORIGINS);
+  const raw = String(process.env.ALLOWED_ALERT_ORIGINS || "").trim();
+  if (raw) {
+    for (const entry of raw.split(",")) {
+      const candidate = entry.trim();
+      if (!candidate || candidate === "*") continue;
+      try {
+        const parsed = new URL(candidate);
+        if (parsed.protocol === "https:") {
+          allowed.add(parsed.origin.toLowerCase());
+        }
+      } catch {
+        // Ignore malformed origin entries safely.
+      }
+    }
+  }
+  return allowed;
+}
+
+const allowedAlertOrigins = buildAllowedAlertOrigins();
+
+function resolveAllowedAlertOrigin(originHeader, req) {
+  if (!originHeader) return { allowed: true, corsOrigin: "" };
+  let parsed;
+  try {
+    parsed = new URL(originHeader);
+  } catch {
+    return { allowed: false, corsOrigin: "" };
+  }
+  const normalizedOrigin = parsed.origin.toLowerCase();
+  const originHost = parsed.host.toLowerCase();
+  const rawHost = String(req.get("x-forwarded-host") || req.get("host") || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  if (rawHost && originHost === rawHost) {
+    return { allowed: true, corsOrigin: "" };
+  }
+  if (allowedAlertOrigins.has(normalizedOrigin)) {
+    return { allowed: true, corsOrigin: parsed.origin };
+  }
+  return { allowed: false, corsOrigin: "" };
+}
+
+// Enforce read-only HTTP methods for static routes; allow POST/OPTIONS only on /api/lead-alert.
 app.use((req, res, next) => {
   const isLeadAlertPath = /^\/api\/lead-alert\/?$/.test(req.path);
   if (isLeadAlertPath) {
-    if (req.method === "POST") return next();
-    res.set("Allow", "POST");
+    if (req.method === "POST" || req.method === "OPTIONS") return next();
+    res.set("Allow", "POST, OPTIONS");
     return res.status(405).json({ ok: false, error: "Method Not Allowed" });
   }
   if (!allowedMethods.has(req.method)) {
@@ -110,21 +164,39 @@ app.get("/vendor/three/build/:file", (req, res) => {
 // Instant Email / WhatsApp / Webhook lead alert endpoint (non-blocking trigger from enquiry form).
 const leadAlertJsonParser = express.json({ limit: "8kb", strict: true });
 
+app.options("/api/lead-alert", (req, res) => {
+  const originHeader = req.get("origin");
+  const check = resolveAllowedAlertOrigin(originHeader, req);
+  if (!check.allowed) {
+    return res.status(403).end();
+  }
+  res.set({
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Max-Age": "86400",
+    "Cache-Control": "no-store",
+  });
+  if (check.corsOrigin) {
+    res.set("Access-Control-Allow-Origin", check.corsOrigin);
+  }
+  return res.status(204).end();
+});
+
 app.post("/api/lead-alert", leadAlertJsonParser, async (req, res) => {
   res.set("Cache-Control", "no-store");
 
-  // Reject cross-site browser POSTs when an Origin header is supplied.
+  // Enforce strict same-origin or explicit ALLOWED_ALERT_ORIGINS allowlist.
   const originHeader = req.get("origin");
-  if (originHeader) {
-    try {
-      const originHost = new URL(originHeader).host.toLowerCase();
-      const rawHost = String(req.get("x-forwarded-host") || req.get("host") || "").split(",")[0].trim().toLowerCase();
-      if (!rawHost || originHost !== rawHost) {
-        return res.status(403).json({ ok: false, error: "Forbidden origin." });
-      }
-    } catch {
-      return res.status(403).json({ ok: false, error: "Forbidden origin." });
-    }
+  const originCheck = resolveAllowedAlertOrigin(originHeader, req);
+  if (!originCheck.allowed) {
+    return res.status(403).json({ ok: false, error: "Forbidden origin." });
+  }
+  if (originCheck.corsOrigin) {
+    res.set({
+      "Access-Control-Allow-Origin": originCheck.corsOrigin,
+      "Vary": "Origin",
+    });
   }
 
   const parsed = validateLeadAlertPayload(req.body);
@@ -196,5 +268,17 @@ app.use((err, req, res, _next) => {
 });
 
 app.listen(port, host, () => {
+  const alertSummary = getAlertConfigSummary();
   console.log(`Heritage Auto Finance listening on http://${host}:${port}`);
+  console.log(
+    "[lead-alert] startup config:",
+    JSON.stringify({
+      configuredChannels: alertSummary.configuredChannels,
+      channels: alertSummary.channels,
+      allowedAlertOriginsCount: allowedAlertOrigins.size,
+    })
+  );
+  for (const warning of alertSummary.warnings) {
+    console.warn("[lead-alert] config warning:", warning);
+  }
 });
