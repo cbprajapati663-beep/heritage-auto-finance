@@ -4,7 +4,7 @@
 
   const WHATSAPP_NUMBER = "917600211085";
   const OFFICIAL_SITE_URL = "https://heritageautofinance.in/";
-  const textArray = ["Dream Car!", "Commercial Fleet!", "Family Protection!", "Business Growth!"];
+  const textArray = ["Dream Car!", "Dream Home!", "Commercial Fleet!", "Family Protection!", "Business Growth!"];
   const allowedEnquiryTypes = new Set([
     "New Car Finance",
     "Used Car Finance",
