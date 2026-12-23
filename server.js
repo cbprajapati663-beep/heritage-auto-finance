@@ -16,7 +16,7 @@ const app = express();
 const port = Number(process.env.PORT) || 3000;
 const host = "0.0.0.0";
 
-const blockedPaths = /^\/(server\.js|package(-lock)?\.json|metadata\.json|firebase-blueprint\.json|security_spec\.md|firestore\.rules|DRAFT_firestore\.rules|eslint\.config\.js|cname|lib|scripts|node_modules|\.github|\.env|.*\.mjs)(\/|$)/i;
+const blockedPaths = /^\/(server\.js|package(-lock)?\.json|metadata\.json|firebase-blueprint\.json|security_spec\.md|firestore\.rules|DRAFT_firestore\.rules|eslint\.config\.js|render\.yaml|cname|lib|scripts|node_modules|\.github|\.env|.*\.mjs)(\/|$)/i;
 const allowedMethods = new Set(["GET", "HEAD"]);
 const notFoundFile = path.join(rootDir, "404.html");
 
@@ -159,6 +159,16 @@ app.get("/vendor/three/build/:file", (req, res) => {
     "Cache-Control": "public, max-age=604800, immutable",
   });
   return res.sendFile(fullPath);
+});
+
+// Lightweight public health check for Render (zero secrets or internal details).
+app.get("/health", (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  return res.status(200).json({
+    ok: true,
+    service: "heritage-auto-finance",
+    uptimeSeconds: Math.floor(process.uptime()),
+  });
 });
 
 // Instant Email / WhatsApp / Webhook lead alert endpoint (non-blocking trigger from enquiry form).

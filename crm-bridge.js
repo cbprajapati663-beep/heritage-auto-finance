@@ -274,7 +274,11 @@ function bindEnquiryForm() {
     if (crmSaved || backupSaved) {
       recordSubmitTs(now);
       markPhoneSubmitted(mobile10, now);
-      fetch("/api/lead-alert", {
+      const leadAlertUrl =
+        (window.hafFormUtils && typeof window.hafFormUtils.getLeadAlertUrl === "function"
+          ? window.hafFormUtils.getLeadAlertUrl()
+          : "/api/lead-alert");
+      fetch(leadAlertUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

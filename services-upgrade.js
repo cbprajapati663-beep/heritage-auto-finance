@@ -201,7 +201,22 @@
     markPhoneSubmitted,
     showStatus,
     buildWhatsAppUrl,
+    getLeadAlertUrl,
   };
+
+  function getLeadAlertUrl() {
+    const rawBase = String(window.HAF_PUBLIC_API_BASE_URL || "").trim();
+    if (!rawBase) return "/api/lead-alert";
+    try {
+      const parsed = new URL(rawBase);
+      if (parsed.protocol === "https:") {
+        return `${parsed.origin}/api/lead-alert`;
+      }
+    } catch {
+      // Fall back to relative path when PUBLIC_API_BASE_URL is invalid.
+    }
+    return "/api/lead-alert";
+  }
 
   async function saveEnquiryToCrmAndAlert(payload, alertPayload) {
     let saved = false;
@@ -213,7 +228,7 @@
         saved = false;
       }
     }
-    fetch("/api/lead-alert", {
+    fetch(getLeadAlertUrl(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(alertPayload),
