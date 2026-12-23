@@ -1,6 +1,6 @@
 /* Heritage Auto Finance — Direct CRM Enquiry Form Bridge
-   Includes honeypot spam guard, 30-second submit cooldown, fake-number check,
-   and 24h same-device duplicate mobile tagging (no public Firestore reads).
+   Reuses shared validation, spam cooldown, repeat-phone tagging, and status helpers
+   from window.hafFormUtils (services-upgrade.js) to eliminate code duplication.
    Saves directly to CRM-New-Test (heritage-crm-f179a, tenant "heritage auto finance")
    plus non-blocking backup copy in built-in /admin.html CRM. */
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-app.js";
@@ -11,7 +11,6 @@ import {
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js";
 
-const WHATSAPP_NUMBER = "917600211085";
 const CRM_APP_NAME = "heritageCrm";
 const CRM_TENANT_ID = "heritage auto finance";
 const CRM_FIREBASE_CONFIG = {
@@ -22,16 +21,6 @@ const CRM_FIREBASE_CONFIG = {
   messagingSenderId: "434634669830",
   appId: "1:434634669830:web:afa939caa85df772066887",
 };
-
-const PHONE_RE = /^[+0-9 ()\-]{8,20}$/;
-const OBVIOUS_FAKE_PHONES = new Set(["1234567890", "0123456789", "9876543210", "0987654321"]);
-const COOLDOWN_MS = 30 * 1000;
-const DUPLICATE_TTL_MS = 24 * 60 * 60 * 1000;
-const STORAGE_LAST_SUBMIT = "haf_last_enquiry_ts";
-const STORAGE_RECENT_PHONES = "haf_recent_enquiry_phones";
-
-let lastSubmitFallbackTs = 0;
-const recentPhonesFallback = new Map();
 
 let backupDbPromise = null;
 function getBackupDb() {
@@ -56,69 +45,6 @@ function getCrmDb() {
   return crmDbInstance;
 }
 
-function getLastSubmitTs() {
-  let stored = 0;
-  try {
-    stored = Number(window.localStorage.getItem(STORAGE_LAST_SUBMIT)) || 0;
-  } catch { /* storage blocked */ }
-  return Math.max(lastSubmitFallbackTs, stored);
-}
-
-function recordSubmitTs(ts) {
-  lastSubmitFallbackTs = ts;
-  try {
-    window.localStorage.setItem(STORAGE_LAST_SUBMIT, String(ts));
-  } catch { /* storage blocked */ }
-}
-
-function readRecentPhones(now) {
-  const map = new Map(recentPhonesFallback);
-  try {
-    const raw = window.localStorage.getItem(STORAGE_RECENT_PHONES);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object") {
-        for (const [phone, ts] of Object.entries(parsed)) {
-          if (typeof ts === "number" && now - ts < DUPLICATE_TTL_MS) {
-            map.set(phone, ts);
-          }
-        }
-      }
-    }
-  } catch { /* storage blocked or invalid JSON */ }
-  for (const [phone, ts] of map.entries()) {
-    if (now - ts >= DUPLICATE_TTL_MS) map.delete(phone);
-  }
-  return map;
-}
-
-function isRecentDuplicate(mobile10, now) {
-  const map = readRecentPhones(now);
-  return map.has(mobile10);
-}
-
-function markPhoneSubmitted(mobile10, now) {
-  recentPhonesFallback.set(mobile10, now);
-  const map = readRecentPhones(now);
-  map.set(mobile10, now);
-  // Cap stored entries to keep storage tiny.
-  const entries = Array.from(map.entries()).slice(-20);
-  try {
-    window.localStorage.setItem(STORAGE_RECENT_PHONES, JSON.stringify(Object.fromEntries(entries)));
-  } catch { /* storage blocked */ }
-}
-
-function hasSensitiveData(text) {
-  const value = String(text || "");
-  return /\b\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/.test(value) ||
-    /\b[A-Z]{5}\d{4}[A-Z]\b/i.test(value) ||
-    /\b(otp|password|pin|cvv|netbanking)\b/i.test(value);
-}
-
-function clean(val, max) {
-  return String(val || "").replace(/[\u0000-\u001F\u007F]/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
-}
-
 function getIndiaTodayIso() {
   try {
     return new Intl.DateTimeFormat("en-CA", {
@@ -136,32 +62,11 @@ function mapVehicleType(enquiryType) {
   const lower = String(enquiryType || "").toLowerCase();
   if (lower.includes("home loan")) return "Home Loan";
   if (lower.includes("insurance")) return "Insurance";
-  if (lower.includes("used") || lower.includes("refinance")) return "Used";
+  if (lower.includes("refinance")) return "Refinance";
+  if (lower.includes("used")) return "Used";
   if (lower.includes("commercial")) return "Commercial";
-  return "New";
-}
-
-function extractMobile10(phone) {
-  const digits = String(phone || "").replace(/\D/g, "");
-  return digits.length > 10 ? digits.slice(-10) : digits;
-}
-
-function buildOptionalWaUrl({ name, mobile10, city, enquiryType, loanAmount, message }) {
-  const lines = [
-    "Hello Heritage Auto Finance, I submitted an enquiry on your website.",
-    `Name: ${name}`,
-    `Mobile: ${mobile10}`,
-    `Service: ${enquiryType}`,
-  ];
-  if (city) lines.push(`City: ${city}`);
-  if (loanAmount > 0) lines.push(`Approx. Loan Amount: ₹ ${loanAmount.toLocaleString("en-IN")}`);
-  if (message) lines.push(`Details: ${message}`);
-  const note = typeof window.heritageGetEnquirySourceNote === "function"
-    ? window.heritageGetEnquirySourceNote()
-    : "";
-  const url = new URL("https://wa.me/" + WHATSAPP_NUMBER);
-  url.searchParams.set("text", lines.join("\n") + note);
-  return url.toString();
+  if (lower.includes("new car") || lower.includes("new vehicle")) return "New";
+  return "Other";
 }
 
 async function saveToHeritageCrm({ name, mobile10, city, enquiryType, loanAmount, message, isDuplicate }) {
@@ -235,7 +140,7 @@ async function saveToBackupCrm({ name, phone, city, enquiryType, loanAmount, mes
   });
 }
 
-// Reusable CRM bridge exposed to dedicated Home Loan & Insurance pages (single integration point).
+// Reusable CRM bridge exposed to all dedicated service pages (single integration point).
 window.heritageSaveLead = async function heritageSaveLead(payload) {
   const [crmRes, backupRes] = await Promise.allSettled([
     saveToHeritageCrm(payload),
@@ -253,26 +158,25 @@ window.heritageSaveLead = async function heritageSaveLead(payload) {
   };
 };
 
-function showStatus(statusEl, prefixText, waUrl, linkText) {
-  if (!statusEl) return;
-  statusEl.replaceChildren();
-  statusEl.appendChild(document.createTextNode(prefixText));
-  if (waUrl && linkText) {
-    statusEl.appendChild(document.createElement("br"));
-    const a = document.createElement("a");
-    a.href = waUrl;
-    a.target = "_blank";
-    a.rel = "noopener noreferrer";
-    a.className = "wa-direct-fallback-link";
-    a.textContent = linkText;
-    statusEl.appendChild(a);
-  }
-}
-
 function bindEnquiryForm() {
   const form = document.getElementById("directWhatsAppEnquiry");
-  if (!form || form.dataset.crmBound) return;
+  const utils = window.hafFormUtils;
+  if (!form || !utils || form.dataset.crmBound) return;
   form.dataset.crmBound = "true";
+
+  const {
+    COOLDOWN_MS,
+    clean,
+    extractMobile10,
+    isValidMobile,
+    hasSensitiveData,
+    getLastSubmitTs,
+    recordSubmitTs,
+    isRecentDuplicate,
+    markPhoneSubmitted,
+    showStatus,
+    buildWhatsAppUrl,
+  } = utils;
 
   const nameEl = document.getElementById("waEnquiryName");
   const phoneEl = document.getElementById("waEnquiryPhone");
@@ -289,6 +193,19 @@ function bindEnquiryForm() {
     msgEl.addEventListener("input", () => {
       warnEl.hidden = !hasSensitiveData(msgEl.value);
     });
+  }
+
+  function buildOptionalWaUrl({ name, mobile10, city, enquiryType, loanAmount, message }) {
+    const lines = [
+      "Hello Heritage Auto Finance, I submitted an enquiry on your website.",
+      `Name: ${name}`,
+      `Mobile: ${mobile10}`,
+      `Service: ${enquiryType}`,
+    ];
+    if (city) lines.push(`City: ${city}`);
+    if (loanAmount > 0) lines.push(`Approx. Loan Amount: ₹ ${loanAmount.toLocaleString("en-IN")}`);
+    if (message) lines.push(`Details: ${message}`);
+    return buildWhatsAppUrl(lines);
   }
 
   form.addEventListener("submit", async event => {
@@ -324,12 +241,7 @@ function bindEnquiryForm() {
       nameEl?.focus();
       return;
     }
-    if (
-      !PHONE_RE.test(phone) ||
-      mobile10.length !== 10 ||
-      /^(\d)\1+$/.test(mobile10) ||
-      OBVIOUS_FAKE_PHONES.has(mobile10)
-    ) {
+    if (!isValidMobile(phone)) {
       showStatus(statusEl, "Please enter a valid 10-digit mobile number.");
       phoneEl?.focus();
       return;
@@ -348,7 +260,6 @@ function bindEnquiryForm() {
     if (warnEl) warnEl.hidden = true;
 
     const isDuplicate = isRecentDuplicate(mobile10, now);
-
     const oldLabel = submitBtn ? submitBtn.textContent : "";
     if (submitBtn) {
       submitBtn.disabled = true;
@@ -357,23 +268,12 @@ function bindEnquiryForm() {
     showStatus(statusEl, "Saving your enquiry...");
 
     const payload = { name, phone, mobile10, city, enquiryType, loanAmount, message, isDuplicate };
-    const [crmRes, backupRes] = await Promise.allSettled([
-      saveToHeritageCrm(payload),
-      saveToBackupCrm(payload),
-    ]);
-
-    if (crmRes.status === "rejected") {
-      console.warn("Heritage CRM direct sync failed (check heritage-crm-f179a Firestore rules):", crmRes.reason?.message || crmRes.reason);
-    }
-    if (backupRes.status === "rejected") {
-      console.warn("Backup CRM sync warning:", backupRes.reason?.message || backupRes.reason);
-    }
-
+    const { crmSaved, backupSaved } = await window.heritageSaveLead(payload);
     const waUrl = buildOptionalWaUrl(payload);
-    if (crmRes.status === "fulfilled" || backupRes.status === "fulfilled") {
+
+    if (crmSaved || backupSaved) {
       recordSubmitTs(now);
       markPhoneSubmitted(mobile10, now);
-      // Fire-and-forget instant Email/WhatsApp alert via server-side endpoint.
       fetch("/api/lead-alert", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

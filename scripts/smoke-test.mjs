@@ -76,14 +76,14 @@ assert.match(css, /@media\s*\(prefers-reduced-motion:\s*reduce\)/, "Reduced-moti
 assert.equal((css.match(/\/\* Premium conversion-focused polish \*\//g) || []).length, 1, "Premium CSS rules should not be duplicated");
 assert.doesNotMatch(html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ""), /hubspot|hsforms|hs-form|247419056|972bc938/i, "Homepage must not load or embed HubSpot forms or tracking");
 assert.doesNotMatch(css + premium, /hubspot|hs-form-frame/i, "Unused HubSpot form styling should be removed");
-assert.match(html, /id="directWhatsAppEnquiry"/, "WhatsApp enquiry form should remain as the primary lead form");
+assert.match(html, /id="directWhatsAppEnquiry"/, "Direct CRM enquiry form should remain as the primary lead form");
 assert.match(html, /id="emiWhatsApp"[^>]+href="https:\/\/wa\.me\/917600211085/i, "EMI estimate should offer a WhatsApp follow-up");
-assert.match(html, /class="enquiry-path-grid"/, "Service-specific enquiry paths should be visible");
+assert.match(html, /id="our-services"/, "Primary 6-service showcase should be visible");
 assert.match(html, /id="emiResult" aria-live="polite" aria-atomic="true"/, "EMI result updates should be announced to assistive technology");
-for (const enquiryType of ["new car finance", "used car finance", "commercial vehicle finance", "vehicle refinance", "motor insurance"]) {
-  assert.ok(html.toLowerCase().includes(enquiryType), `A WhatsApp enquiry path should cover: ${enquiryType}`);
+for (const enquiryType of ["new car finance", "used car finance", "commercial vehicle finance", "vehicle refinance", "home loan", "all types of insurance"]) {
+  assert.ok(html.toLowerCase().includes(enquiryType), `Primary services and enquiry options should cover: ${enquiryType}`);
 }
-assert.match(html, /Do not send Aadhaar, PAN, bank details/i, "WhatsApp enquiry paths must include a sensitive-data warning");
+assert.match(html, /Do not submit Aadhaar, PAN, bank account details/i, "Enquiry form must include a sensitive-data warning");
 for (const id of ["principalSummary", "interestSummary", "totalSummary", "emiWhatsApp"]) {
   assert.match(html, new RegExp(`id="${id}"`), `EMI summary must include #${id}`);
 }
@@ -151,15 +151,15 @@ assert.match(attribution, /utm_source[\s\S]*utm_medium[\s\S]*utm_campaign[\s\S]*
 assert.match(attribution, /heritage:enquiry/, "WhatsApp enquiry clicks should emit the documented attribution event");
 assert.match(attribution, /new URL\(link\.href\)/, "WhatsApp links should be parsed safely before attribution is added");
 assert.doesNotMatch(attribution, /localStorage|sessionStorage|document\.cookie/, "Enquiry attribution must not persist tracking data in browser storage");
-assert.match(html, /id="directWhatsAppEnquiry"/, "The direct WhatsApp enquiry form must remain available without third-party embeds");
-assert.match(html, /class="heritage-proof-strip"/, "A direct contact strip should remain available below the enquiry form");
+assert.match(html, /id="directWhatsAppEnquiry"/, "The direct CRM enquiry form must remain available without third-party embeds");
+assert.match(html, /class="stats-bar reveal"/, "The primary stats bar should remain available below the hero");
 
 assert.equal((html.match(/<h1\b/gi) || []).length, 1, "Homepage should have one primary semantic heading");
 assert.match(html, /<h1 class="typing-container">Finance for your/, "The hero message should be the primary page heading");
-for (const phrase of ["new car finance", "used car finance", "vehicle refinance", "commercial vehicle finance", "motor insurance assistance"]) {
-  assert.ok(html.toLowerCase().includes(phrase), "Service enquiry copy should cover: " + phrase);
+for (const phrase of ["new car finance", "used car finance", "vehicle refinance", "commercial vehicle finance", "home loan", "insurance"]) {
+  assert.ok(html.toLowerCase().includes(phrase), "Primary service copy should cover: " + phrase);
 }
-assert.equal((html.match(/class="service-tile" href="https:\/\/wa\.me\/917600211085[^"]*" target="_blank" rel="noopener noreferrer"/g) || []).length, 5, "Each service shortcut should open a service-specific WhatsApp enquiry safely");
+assert.equal((html.match(/class="dsa-bento-card"/g) || []).length, 6, "Homepage should display all 6 primary service cards once without duplication");
 
 
 assert.match(html, /fonts\.googleapis\.com/, "Font origin should be preconnected for faster rendering");

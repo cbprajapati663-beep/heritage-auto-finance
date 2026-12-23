@@ -187,6 +187,22 @@
     return url.toString();
   }
 
+  // Shared form helpers reused by crm-bridge.js (single source of truth, zero duplication).
+  window.hafFormUtils = {
+    WHATSAPP_NUMBER,
+    COOLDOWN_MS,
+    clean,
+    extractMobile10,
+    isValidMobile,
+    hasSensitiveData,
+    getLastSubmitTs,
+    recordSubmitTs,
+    isRecentDuplicate,
+    markPhoneSubmitted,
+    showStatus,
+    buildWhatsAppUrl,
+  };
+
   async function saveEnquiryToCrmAndAlert(payload, alertPayload) {
     let saved = false;
     if (typeof window.heritageSaveLead === "function") {
@@ -517,7 +533,7 @@
           phone: rawPhone,
           mobile10,
           city,
-          enquiryType: category === "Motor Insurance" ? "Motor Insurance" : "Insurance Services",
+          enquiryType: category,
           loanAmount: sumInsured,
           message: fullMessage,
           isDuplicate,
@@ -526,7 +542,7 @@
           name,
           phone: mobile10,
           city,
-          enquiryType: category === "Motor Insurance" ? "Motor Insurance" : "Insurance Services",
+          enquiryType: category,
           loanAmount: sumInsured,
           message: fullMessage,
           isDuplicate,

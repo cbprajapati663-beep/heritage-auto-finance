@@ -70,10 +70,13 @@ function initEmiRing3D() {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
   renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-  const initW = mount.clientWidth || 240;
-  const initH = mount.clientHeight || 220;
+  const initW = Math.max(80, mount.clientWidth || 146);
+  const initH = Math.max(80, mount.clientHeight || 146);
   renderer.setSize(initW, initH);
   renderer.domElement.setAttribute("aria-hidden", "true");
+  renderer.domElement.style.width = "100%";
+  renderer.domElement.style.height = "100%";
+  renderer.domElement.style.display = "block";
   mount.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
@@ -83,7 +86,7 @@ function initEmiRing3D() {
   pmrem.dispose();
 
   const camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 30);
-  camera.position.set(0, 0.35, 4.9);
+  camera.position.set(0, 0.25, 5.75);
   camera.lookAt(0, 0, 0);
 
   scene.add(new THREE.HemisphereLight(0xe5dcff, 0x160e24, 0.75));
@@ -179,13 +182,18 @@ function initEmiRing3D() {
   }, { passive: true });
 
   const resize = () => {
-    const w = mount.clientWidth || 240;
-    const h = mount.clientHeight || 220;
+    const w = Math.max(80, mount.clientWidth || 146);
+    const h = Math.max(80, mount.clientHeight || 146);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setSize(w, h);
+    renderer.setSize(w, h, false);
   };
   window.addEventListener("resize", resize);
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver(resize);
+    ro.observe(mount);
+  }
+  requestAnimationFrame(resize);
 
   if ("IntersectionObserver" in window) {
     const observer = new IntersectionObserver(entries => {

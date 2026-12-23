@@ -1,5 +1,5 @@
 /* Heritage Auto Finance — Service Worker (same-origin static cache, safe offline fallback) */
-const CACHE_NAME = "heritage-af-v20261223-fix2";
+const CACHE_NAME = "heritage-af-v20261223-bg1";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
@@ -23,13 +23,13 @@ const PRECACHE_URLS = [
   "/next-level-pro.css?v=20261220-pro1",
   "/dsa-pro.css?v=20261221-clean",
   "/suite-pro.css?v=20261221-clean2",
-  "/services-upgrade.css?v=20261223-fix1",
+  "/services-upgrade.css?v=20261223-bg1",
   "/app.js?v=20261222-upg1",
   "/lead-tracking.js?v=20261220-3d1",
   "/dsa-features.js?v=20261221-clean2",
   "/suite-pro.js?v=20261221-clean2",
   "/i18n-full.js?v=20261222-upg1",
-  "/services-upgrade.js?v=20261223-fix2"
+  "/services-upgrade.js?v=20261223-route"
 ];
 
 self.addEventListener("install", event => {
