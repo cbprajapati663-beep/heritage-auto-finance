@@ -10,7 +10,10 @@
     "Used Car Finance",
     "Vehicle Refinance",
     "Commercial Vehicle Finance",
+    "Home Loan",
     "Motor Insurance",
+    "Insurance Services",
+    "All Types of Insurance",
     "Other enquiry"
   ]);
   const presetConfigs = {

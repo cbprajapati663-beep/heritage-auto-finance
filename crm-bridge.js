@@ -134,6 +134,8 @@ function getIndiaTodayIso() {
 
 function mapVehicleType(enquiryType) {
   const lower = String(enquiryType || "").toLowerCase();
+  if (lower.includes("home loan")) return "Home Loan";
+  if (lower.includes("insurance")) return "Insurance";
   if (lower.includes("used") || lower.includes("refinance")) return "Used";
   if (lower.includes("commercial")) return "Commercial";
   return "New";
@@ -232,6 +234,24 @@ async function saveToBackupCrm({ name, phone, city, enquiryType, loanAmount, mes
     updatedAt: serverTimestamp(),
   });
 }
+
+// Reusable CRM bridge exposed to dedicated Home Loan & Insurance pages (single integration point).
+window.heritageSaveLead = async function heritageSaveLead(payload) {
+  const [crmRes, backupRes] = await Promise.allSettled([
+    saveToHeritageCrm(payload),
+    saveToBackupCrm(payload),
+  ]);
+  if (crmRes.status === "rejected") {
+    console.warn("Heritage CRM direct sync failed:", crmRes.reason?.message || crmRes.reason);
+  }
+  if (backupRes.status === "rejected") {
+    console.warn("Backup CRM sync warning:", backupRes.reason?.message || backupRes.reason);
+  }
+  return {
+    crmSaved: crmRes.status === "fulfilled",
+    backupSaved: backupRes.status === "fulfilled",
+  };
+};
 
 function showStatus(statusEl, prefixText, waUrl, linkText) {
   if (!statusEl) return;
