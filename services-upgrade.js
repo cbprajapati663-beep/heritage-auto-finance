@@ -742,12 +742,219 @@
     });
   }
 
+  /* === 6. SHARED SERVICE ENQUIRY FORM (New Car, Used Car, Commercial, Refinance) === */
+  function initGenericServiceForms() {
+    document.querySelectorAll("form[data-svc-enquiry-form]").forEach(form => {
+      if (form.dataset.svcBound) return;
+      form.dataset.svcBound = "true";
+
+      const enquiryType = clean(form.getAttribute("data-enquiry-type"), 50) || "Other enquiry";
+      const waIntro = clean(form.getAttribute("data-wa-intro"), 160) || `Hello Heritage Auto Finance, I would like ${enquiryType} Assistance.`;
+      const catLabel = clean(form.getAttribute("data-category-label"), 40) || "Category";
+      const extraLabel = clean(form.getAttribute("data-extra-label"), 40) || "Vehicle / Model";
+      const amountLabel = clean(form.getAttribute("data-amount-label"), 40) || "Approx. Loan Amount";
+      const formSectionId = form.getAttribute("data-section-id") || "service-enquiry";
+      const defaultSubmitLabel = clean(form.getAttribute("data-submit-label"), 60) || `Submit ${enquiryType} Enquiry`;
+
+      const nameEl = form.querySelector('[name="name"]');
+      const phoneEl = form.querySelector('[name="phone"]');
+      const cityEl = form.querySelector('[name="city"]');
+      const catEl = form.querySelector('[name="category"]');
+      const empEl = form.querySelector('[name="employment"]');
+      const extraEl = form.querySelector('[name="vehicleDetail"]');
+      const amtEl = form.querySelector('[name="amount"]');
+      const msgEl = form.querySelector('[name="message"]');
+      const hpEl = form.querySelector('[name="website"]');
+      const warnEl = form.querySelector(".svc-privacy-warning");
+      const statusEl = form.querySelector(".svc-form-status");
+      const submitBtn = form.querySelector('button[type="submit"]');
+      const waDirectBtn = form.querySelector(".svc-btn-whatsapp");
+
+      if (msgEl && warnEl) {
+        msgEl.addEventListener("input", () => {
+          warnEl.hidden = !hasSensitiveData(msgEl.value) && !hasSensitiveData(extraEl?.value);
+        });
+      }
+      if (extraEl && warnEl) {
+        extraEl.addEventListener("input", () => {
+          warnEl.hidden = !hasSensitiveData(extraEl.value) && !hasSensitiveData(msgEl?.value);
+        });
+      }
+
+      document.querySelectorAll("[data-select-svc-cat]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cat = btn.getAttribute("data-select-svc-cat") || "";
+          if (catEl && cat) catEl.value = cat;
+          const formSection = document.getElementById(formSectionId);
+          if (formSection) {
+            formSection.scrollIntoView({ behavior: "smooth", block: "start" });
+            window.setTimeout(() => nameEl?.focus(), 350);
+          }
+        });
+      });
+
+      function buildSvcWaUrl(data) {
+        const lines = [
+          waIntro,
+          `Name: ${data.name || "-"}`,
+          `Mobile: ${data.mobile10 || "-"}`,
+        ];
+        if (data.city) lines.push(`City: ${data.city}`);
+        if (data.category) lines.push(`${catLabel}: ${data.category}`);
+        if (data.employment) lines.push(`Profile: ${data.employment}`);
+        if (data.vehicleDetail) lines.push(`${extraLabel}: ${data.vehicleDetail}`);
+        if (data.amount > 0) lines.push(`${amountLabel}: ₹ ${data.amount.toLocaleString("en-IN")}`);
+        if (data.message) lines.push(`Details: ${data.message}`);
+        return buildWhatsAppUrl(lines);
+      }
+
+      if (waDirectBtn) {
+        waDirectBtn.addEventListener("click", () => {
+          const safeExtra = hasSensitiveData(extraEl?.value) ? "" : clean(extraEl?.value, 100);
+          const safeMsg = hasSensitiveData(msgEl?.value) ? "" : clean(msgEl?.value, 420);
+          waDirectBtn.href = buildSvcWaUrl({
+            name: clean(nameEl?.value, 80),
+            mobile10: extractMobile10(clean(phoneEl?.value, 20)),
+            city: clean(cityEl?.value, 60),
+            category: clean(catEl?.value, 80),
+            employment: clean(empEl?.value, 50),
+            vehicleDetail: safeExtra,
+            amount: Math.max(0, Math.round(Number(amtEl?.value) || 0)),
+            message: safeMsg,
+          });
+        });
+      }
+
+      form.addEventListener("submit", async evt => {
+        evt.preventDefault();
+        if (!form.reportValidity()) return;
+
+        if (hpEl && String(hpEl.value || "").trim().length > 0) {
+          showStatus(statusEl, "✓ Enquiry received! Our team will call you back shortly.");
+          form.reset();
+          return;
+        }
+
+        const now = Date.now();
+        const elapsed = now - getLastSubmitTs();
+        if (getLastSubmitTs() > 0 && elapsed < COOLDOWN_MS) {
+          const waitSec = Math.max(1, Math.ceil((COOLDOWN_MS - elapsed) / 1000));
+          showStatus(statusEl, `Please wait ${waitSec}s before sending another enquiry.`);
+          return;
+        }
+
+        const name = clean(nameEl?.value, 80);
+        const rawPhone = clean(phoneEl?.value, 20);
+        const mobile10 = extractMobile10(rawPhone);
+        const city = clean(cityEl?.value, 60);
+        const category = clean(catEl?.value, 80);
+        const employment = clean(empEl?.value, 50);
+        const vehicleDetail = clean(extraEl?.value, 100);
+        const loanAmount = Math.max(0, Math.min(500000000, Math.round(Number(amtEl?.value) || 0)));
+        const message = clean(msgEl?.value, 420);
+
+        if (name.length < 2) {
+          showStatus(statusEl, "Please enter your full name (at least 2 characters).");
+          nameEl?.focus();
+          return;
+        }
+        if (!isValidMobile(rawPhone)) {
+          showStatus(statusEl, "Please enter a valid 10-digit mobile number.");
+          phoneEl?.focus();
+          return;
+        }
+        if (catEl && catEl.required && !category) {
+          showStatus(statusEl, `Please choose a ${catLabel.toLowerCase()}.`);
+          catEl.focus();
+          return;
+        }
+        if (hasSensitiveData(message) || hasSensitiveData(vehicleDetail)) {
+          if (warnEl) warnEl.hidden = false;
+          showStatus(statusEl, "For your safety, please remove Aadhaar, PAN, OTP, or password details first.");
+          (hasSensitiveData(vehicleDetail) ? extraEl : msgEl)?.focus();
+          return;
+        }
+        if (warnEl) warnEl.hidden = true;
+
+        const isDuplicate = isRecentDuplicate(mobile10, now);
+        const noteParts = [];
+        if (category) noteParts.push(category);
+        if (employment) noteParts.push(`Profile: ${employment}`);
+        if (vehicleDetail) noteParts.push(`${extraLabel}: ${vehicleDetail}`);
+        if (message) noteParts.push(message);
+        const fullMessage = noteParts.join(" | ").slice(0, 500);
+
+        const oldLabel = submitBtn ? submitBtn.textContent : "";
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Submitting...";
+        }
+        showStatus(statusEl, `Saving your ${enquiryType.toLowerCase()} enquiry...`);
+
+        const waUrl = buildSvcWaUrl({
+          name, mobile10, city, category, employment,
+          vehicleDetail, amount: loanAmount, message,
+        });
+
+        const saved = await saveEnquiryToCrmAndAlert(
+          {
+            name,
+            phone: rawPhone,
+            mobile10,
+            city,
+            enquiryType,
+            loanAmount,
+            message: fullMessage,
+            isDuplicate,
+          },
+          {
+            name,
+            phone: mobile10,
+            city,
+            enquiryType,
+            loanAmount,
+            message: fullMessage,
+            isDuplicate,
+            website: "",
+          }
+        );
+
+        if (saved) {
+          recordSubmitTs(now);
+          markPhoneSubmitted(mobile10, now);
+          showStatus(
+            statusEl,
+            isDuplicate
+              ? `✓ ${enquiryType} enquiry updated! We noted this as a recent repeat request from your mobile number.`
+              : `✓ ${enquiryType} enquiry submitted! Our team will call you back shortly.`,
+            waUrl,
+            "Optional: Also chat on WhatsApp ↗"
+          );
+          form.reset();
+        } else {
+          showStatus(
+            statusEl,
+            "Could not save right now. You can send your details directly on WhatsApp:",
+            waUrl,
+            `Send ${enquiryType} Enquiry on WhatsApp ↗`
+          );
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = oldLabel || defaultSubmitLabel;
+        }
+      });
+    });
+  }
+
   function init() {
     initNavigation();
     initServiceFaqs();
     initInsuranceFilters();
     initInsuranceForm();
     initHomeLoanForm();
+    initGenericServiceForms();
   }
 
   if (document.readyState === "loading") {

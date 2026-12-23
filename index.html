@@ -122,11 +122,11 @@
     {
       "@context": "https://schema.org",
       "@type": "WebApplication",
-      "name": "Heritage Auto Finance Calculators",
+      "name": "Heritage Auto Finance EMI Calculator",
       "url": "https://heritageautofinance.in/#tools",
       "applicationCategory": "FinanceApplication",
       "operatingSystem": "All",
-      "description": "Free illustrative EMI, affordability, refinance savings, Gujarat on-road cost, and document readiness tools for vehicle finance enquiries in North Gujarat.",
+      "description": "Free illustrative EMI calculator for vehicle loan planning in Mehsana and North Gujarat.",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -146,7 +146,7 @@
     <link rel="stylesheet" href="next-level-pro.css?v=20261220-pro1">
     <link rel="stylesheet" href="dsa-pro.css?v=20261221-clean">
     <link rel="stylesheet" href="suite-pro.css?v=20261221-clean2">
-    <link rel="stylesheet" href="services-upgrade.css?v=20261222-upg1">
+    <link rel="stylesheet" href="services-upgrade.css?v=20261223-fix1">
 <style id="consistent-hero-typewriter">
 /* Keep the animated phrase's inline flow and cursor identical on desktop and mobile. */
 .hero-banner .typing-container .typed-text {
@@ -191,10 +191,10 @@
             <div class="nav-dropdown">
                 <button type="button" class="nav-dropdown-trigger" aria-expanded="false" aria-haspopup="true"><span data-i18n-full="navServices">Our Services</span> <span class="nav-dropdown-caret" aria-hidden="true">▾</span></button>
                 <div class="nav-dropdown-menu" role="menu">
-                    <a href="#our-services" role="menuitem">New Car Finance</a>
+                    <a href="new-car-finance.html" role="menuitem">New Car Finance</a>
                     <a href="used-car-loan-mehsana.html" role="menuitem">Used Car Finance</a>
                     <a href="commercial-vehicle-finance-north-gujarat.html" role="menuitem">Commercial Vehicle Finance</a>
-                    <a href="#our-services" role="menuitem">Car Refinance</a>
+                    <a href="car-refinance.html" role="menuitem">Car Refinance</a>
                     <a href="home-loan.html" role="menuitem">Home Loan</a>
                     <a href="insurance-services.html" role="menuitem">Insurance Services</a>
                 </div>
@@ -228,7 +228,7 @@
         <span class="haf-3d-orbit" aria-hidden="true"></span>
         <span class="haf-3d-orbit-secondary" aria-hidden="true"></span>
         <div class="haf-desktop-3d-scene" aria-hidden="true"><span class="haf-scene-ring haf-scene-ring-gold"></span><span class="haf-scene-ring haf-scene-ring-violet"></span><span class="haf-scene-core"></span></div>
-        <div class="secure-badge" data-i18n="badge">Vehicle Finance & Insurance Assistance</div>
+        <div class="secure-badge" data-i18n="badge">Vehicle Finance, Home Loans &amp; Insurance Assistance</div>
         <h1 class="typing-container">Finance for your <br><span class="typed-text">Dream Car!</span></h1>
         <p class="hero-supporting" data-i18n="supporting">Vehicle finance, home loan guidance, and complete insurance assistance for individuals and businesses across Mehsana and North Gujarat.</p>
         <div class="hero-actions">
@@ -244,9 +244,9 @@
             <div class="hero-art-overlay" aria-label="Vehicle finance services">
                 <span class="hero-art-eyebrow">THE HERITAGE ADVANTAGE</span>
                 <h2>Your Dream.<br><em>Your Drive.</em></h2>
-                <p>Finance that moves with you.</p>
+                <p>Loans and insurance assistance that move with you.</p>
                 <div class="hero-art-services">
-                    <span>New Car</span><span>Used Car</span><span>Refinance</span><span>Commercial</span>
+                    <span>Auto Loans</span><span>Home Loan</span><span>Commercial</span><span>All Insurance</span>
                 </div>
                 <span class="hero-art-signature">HERITAGE <b>AUTO FINANCE</b></span>
             </div>
@@ -277,8 +277,8 @@
         <div class="dsa-role-banner">
             <div>
                 <span class="dsa-role-eyebrow" data-i18n-full="dsaEyebrow">Direct Selling Agent · Channel Partner</span>
-                <h3 id="dsa-title" data-i18n="dsaTitle">Multi-Lender Auto Finance &amp; Insurance Channel Partner</h3>
-                <p data-i18n="dsaSub">Clear guidance on lender comparisons, documentation, and processing steps for individuals and fleet owners across North Gujarat.</p>
+                <h3 id="dsa-title" data-i18n="dsaTitle">Multi-Lender Finance &amp; Insurance Channel Partner</h3>
+                <p data-i18n="dsaSub">Clear guidance on vehicle loans, home loans, and all major types of insurance for individuals and businesses across North Gujarat.</p>
             </div>
             <div class="dsa-role-points">
                 <div class="dsa-role-point"><strong data-i18n-full="dsaPt1Title">Lender Option Comparison</strong><span data-i18n-full="dsaPt1Desc">Understand interest-rate structures, tenure choices, and processing charges across available options.</span></div>
@@ -290,7 +290,7 @@
         <div class="dsa-bento-grid is-six-services" id="our-services">
             <article class="dsa-bento-card">
                 <div class="service-card-media">
-                    <picture><source srcset="assets/webp/09.webp" type="image/webp"><img src="09.png" alt="New Car Finance assistance in Mehsana" decoding="async" referrerpolicy="no-referrer"></picture>
+                    <img src="src/assets/images/new_car_hero_1798013496585.jpg" alt="New Car Finance assistance in Mehsana" decoding="async" referrerpolicy="no-referrer">
                 </div>
                 <div class="service-card-body">
                     <span class="dsa-index">01. PASSENGER VEHICLES</span>
@@ -298,14 +298,14 @@
                     <p data-i18n-full="dsaCard1Desc">Structured enquiry and documentation assistance for hatchbacks, sedans, SUVs, and electric passenger vehicles for salaried and self-employed buyers.</p>
                     <div class="dsa-meta-line">Tenure: 12 – 84 months · Multi-lender options</div>
                     <div class="service-card-actions">
-                        <a class="dsa-card-link" href="#contact">Enquire Now ↗</a>
+                        <a class="dsa-card-link" href="new-car-finance.html">View Details →</a>
                         <a class="service-card-secondary-link" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20I%20would%20like%20DSA%20guidance%20for%20new%20car%20finance." target="_blank" rel="noopener noreferrer">WhatsApp</a>
                     </div>
                 </div>
             </article>
             <article class="dsa-bento-card">
                 <div class="service-card-media">
-                    <picture><source srcset="assets/webp/02.webp" type="image/webp"><img src="02.png" alt="Used Car Finance assistance in Mehsana" decoding="async" referrerpolicy="no-referrer"></picture>
+                    <img src="src/assets/images/used_car_hero_1798013496226.jpg" alt="Used Car Finance assistance in Mehsana" decoding="async" referrerpolicy="no-referrer">
                 </div>
                 <div class="service-card-body">
                     <span class="dsa-index">02. PRE-OWNED &amp; VALUATION</span>
@@ -320,7 +320,7 @@
             </article>
             <article class="dsa-bento-card">
                 <div class="service-card-media">
-                    <picture><source srcset="assets/webp/10.webp" type="image/webp"><img src="10.png" alt="Commercial Vehicle Finance in North Gujarat" decoding="async" referrerpolicy="no-referrer"></picture>
+                    <img src="src/assets/images/commercial_vehicle_hero_1798013495614.jpg" alt="Commercial Vehicle Finance in North Gujarat" decoding="async" referrerpolicy="no-referrer">
                 </div>
                 <div class="service-card-body">
                     <span class="dsa-index">03. BUSINESS FLEET</span>
@@ -335,7 +335,7 @@
             </article>
             <article class="dsa-bento-card">
                 <div class="service-card-media">
-                    <picture><source srcset="assets/webp/07.webp" type="image/webp"><img src="07.png" alt="Car Refinance and Top-Up assistance" decoding="async" referrerpolicy="no-referrer"></picture>
+                    <img src="src/assets/images/car_refinance_hero_1798013496920.jpg" alt="Car Refinance and Top-Up assistance" decoding="async" referrerpolicy="no-referrer">
                 </div>
                 <div class="service-card-body">
                     <span class="dsa-index">04. LIQUIDITY &amp; TRANSFER</span>
@@ -343,7 +343,7 @@
                     <p data-i18n-full="dsaCard4Desc">Review whether restructuring your existing vehicle loan or checking top-up availability fits your financial goals.</p>
                     <div class="dsa-meta-line">Quick refinance enquiry assistance</div>
                     <div class="service-card-actions">
-                        <a class="dsa-card-link" href="#contact">Enquire Now ↗</a>
+                        <a class="dsa-card-link" href="car-refinance.html">View Details →</a>
                         <a class="service-card-secondary-link" href="https://wa.me/917600211085?text=Hello%20Heritage%20Auto%20Finance%2C%20I%20would%20like%20guidance%20for%20car%20refinance." target="_blank" rel="noopener noreferrer">WhatsApp</a>
                     </div>
                 </div>
@@ -731,7 +731,7 @@
     <script src="dsa-features.js?v=20261221-clean2" defer></script>
     <script src="suite-pro.js?v=20261221-clean2" defer></script>
     <script src="i18n-full.js?v=20261222-upg1" defer></script>
-    <script src="services-upgrade.js?v=20261222-upg1" defer></script>
+    <script src="services-upgrade.js?v=20261223-fix2" defer></script>
     <script type="module" src="crm-bridge.js?v=20261222-upg1"></script>
     <script type="module" src="three-experience.js?v=20261221-clean"></script>
 
