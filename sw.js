@@ -1,5 +1,5 @@
 /* Heritage Auto Finance — Service Worker (same-origin static cache, safe offline fallback) */
-const CACHE_NAME = "heritage-af-v20261223-home";
+const CACHE_NAME = "heritage-af-v20261223-dd1";
 const PRECACHE_URLS = [
   "/",
   "/index.html",
@@ -10,6 +10,7 @@ const PRECACHE_URLS = [
   "/home-loan.html",
   "/insurance-services.html",
   "/motor-insurance-renewal-gujarat.html",
+  "/data-deletion",
   "/favicon.svg",
   "/manifest.webmanifest",
   "/pwa-192x192.png",
