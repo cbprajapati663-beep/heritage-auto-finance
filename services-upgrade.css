@@ -895,9 +895,37 @@ footer .footer-legal a:hover {
 }
 
 .dsa-bento-grid.is-six-services .dsa-bento-card {
+  position: relative;
   grid-column: span 1;
   padding: 0;
   overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.dsa-bento-grid.is-six-services .dsa-bento-card:hover,
+.dsa-bento-grid.is-six-services .dsa-bento-card:focus-within {
+  border-color: rgba(244, 180, 26, 0.58);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.36);
+}
+
+.dsa-bento-grid.is-six-services .dsa-card-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.dsa-bento-grid.is-six-services .service-card-secondary-link {
+  position: relative;
+  z-index: 2;
+}
+
+.dsa-bento-grid.is-six-services .dsa-bento-card:hover .dsa-card-link {
+  color: #fff0c2;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .service-card-media {
