@@ -221,6 +221,7 @@ app.post("/api/lead-alert", leadAlertJsonParser, async (req, res) => {
 
   const parsed = validateLeadAlertPayload(req.body);
   if (!parsed.ok) {
+    console.warn("[lead-alert] validation rejected:", parsed.error);
     return res.status(400).json({ ok: false, error: parsed.error });
   }
   if (parsed.honeypot) {
@@ -230,10 +231,20 @@ app.post("/api/lead-alert", leadAlertJsonParser, async (req, res) => {
   try {
     const clientIp = String(req.ip || req.socket?.remoteAddress || "unknown").slice(0, 64);
     const result = await dispatchLeadAlert(parsed.lead, clientIp);
+    const configured = Boolean(result && result.configured);
+    const sent = result && Array.isArray(result.sent)
+      ? result.sent.filter(item => typeof item === "string")
+      : [];
+    const failedCount = result && Number.isFinite(result.failedCount) ? result.failedCount : 0;
+    const skipped = result && typeof result.skipped === "string" ? result.skipped : null;
+    console.info(
+      "[lead-alert] dispatch outcome:",
+      JSON.stringify({ configured, sent, failedCount, skipped })
+    );
     return res.status(200).json({
       ok: true,
-      configured: Boolean(result.configured),
-      sent: Array.isArray(result.sent) ? result.sent : [],
+      configured,
+      sent,
     });
   } catch (err) {
     console.error("[lead-alert error]", err && err.message ? err.message : err);

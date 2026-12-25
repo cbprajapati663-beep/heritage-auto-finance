@@ -208,8 +208,64 @@ function bindEnquiryForm() {
     return buildWhatsAppUrl(lines);
   }
 
+  function sanitizeAlertLogText(raw, maxLen = 120) {
+    return String(raw || "")
+      .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [redacted]")
+      .replace(/\bEAA[A-Za-z0-9]+\b/g, "[redacted-token]")
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted-email]")
+      .replace(/\d{7,}/g, "[redacted-digits]")
+      .replace(/[\u0000-\u001F\u007F]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  function triggerLeadAlert(leadAlertUrl, alertPayload) {
+    fetch(leadAlertUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(alertPayload),
+      keepalive: true,
+    })
+      .then(async res => {
+        let data = null;
+        try {
+          data = await res.json();
+        } catch {
+          data = null;
+        }
+        if (!res.ok) {
+          const reason = data && typeof data.error === "string"
+            ? sanitizeAlertLogText(data.error)
+            : "http_error";
+          console.warn("[lead-alert] request failed:", {
+            status: res.status,
+            error: reason,
+          });
+          return;
+        }
+        if (data && data.ok === false) {
+          const reason = typeof data.error === "string"
+            ? sanitizeAlertLogText(data.error)
+            : "alert_rejected";
+          console.warn("[lead-alert] request rejected:", {
+            status: res.status,
+            error: reason,
+          });
+        }
+      })
+      .catch(err => {
+        console.warn("[lead-alert] request error:", {
+          error: sanitizeAlertLogText(err && err.message ? err.message : "network_error"),
+        });
+      });
+  }
+
+  let isSubmitting = false;
+
   form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (isSubmitting) return;
     if (!form.reportValidity()) return;
 
     // 1. Honeypot spam guard: bots fill hidden fields — drop silently.
@@ -261,6 +317,7 @@ function bindEnquiryForm() {
 
     const isDuplicate = isRecentDuplicate(mobile10, now);
     const oldLabel = submitBtn ? submitBtn.textContent : "";
+    isSubmitting = true;
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.textContent = "Submitting...";
@@ -268,20 +325,23 @@ function bindEnquiryForm() {
     showStatus(statusEl, "Saving your enquiry...");
 
     const payload = { name, phone, mobile10, city, enquiryType, loanAmount, message, isDuplicate };
-    const { crmSaved, backupSaved } = await window.heritageSaveLead(payload);
     const waUrl = buildOptionalWaUrl(payload);
+    let crmSaved = false;
+    let backupSaved = false;
 
-    if (crmSaved || backupSaved) {
-      recordSubmitTs(now);
-      markPhoneSubmitted(mobile10, now);
-      const leadAlertUrl =
-        (window.hafFormUtils && typeof window.hafFormUtils.getLeadAlertUrl === "function"
-          ? window.hafFormUtils.getLeadAlertUrl()
-          : "/api/lead-alert");
-      fetch(leadAlertUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+    try {
+      const saveResult = await window.heritageSaveLead(payload);
+      crmSaved = Boolean(saveResult && saveResult.crmSaved);
+      backupSaved = Boolean(saveResult && saveResult.backupSaved);
+
+      if (crmSaved || backupSaved) {
+        recordSubmitTs(now);
+        markPhoneSubmitted(mobile10, now);
+        const leadAlertUrl =
+          (window.hafFormUtils && typeof window.hafFormUtils.getLeadAlertUrl === "function"
+            ? window.hafFormUtils.getLeadAlertUrl()
+            : "/api/lead-alert");
+        triggerLeadAlert(leadAlertUrl, {
           name,
           phone: mobile10,
           city,
@@ -290,21 +350,26 @@ function bindEnquiryForm() {
           message,
           isDuplicate,
           website: "",
-        }),
-        keepalive: true,
-      }).catch(() => {});
-      const confirmationMsg = isDuplicate
-        ? "✓ Enquiry updated! We already received a request from this number recently — your note has been flagged as a repeat enquiry."
-        : "✓ Enquiry submitted! Our team will call you back shortly.";
-      showStatus(statusEl, confirmationMsg, waUrl, "Optional: Also chat on WhatsApp ↗");
-      form.reset();
-    } else {
+        });
+        const confirmationMsg = isDuplicate
+          ? "✓ Enquiry updated! We already received a request from this number recently — your note has been flagged as a repeat enquiry."
+          : "✓ Enquiry submitted! Our team will call you back shortly.";
+        showStatus(statusEl, confirmationMsg, waUrl, "Optional: Also chat on WhatsApp ↗");
+        form.reset();
+      } else {
+        showStatus(statusEl, "Could not save your enquiry right now. Please tap below to reach us:", waUrl, "Send Enquiry on WhatsApp ↗");
+      }
+    } catch (err) {
+      console.warn("[crm-bridge] enquiry save failed:", {
+        error: sanitizeAlertLogText(err && err.message ? err.message : "save_error"),
+      });
       showStatus(statusEl, "Could not save your enquiry right now. Please tap below to reach us:", waUrl, "Send Enquiry on WhatsApp ↗");
-    }
-
-    if (submitBtn) {
-      submitBtn.disabled = false;
-      submitBtn.textContent = oldLabel || "Submit Enquiry";
+    } finally {
+      isSubmitting = false;
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = oldLabel || "Submit Enquiry";
+      }
     }
   });
 }
