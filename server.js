@@ -1,10 +1,13 @@
 import express from "express";
+import crypto from "node:crypto";
+import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   validateLeadAlertPayload,
   dispatchLeadAlert,
   getAlertConfigSummary,
+  runWhatsAppDiagnostic,
 } from "./lib/lead-alert.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -73,12 +76,19 @@ function resolveAllowedAlertOrigin(originHeader, req) {
   return { allowed: false, corsOrigin: "" };
 }
 
-// Enforce read-only HTTP methods for static routes; allow POST/OPTIONS only on /api/lead-alert.
+// Enforce read-only HTTP methods for static routes; allow POST/OPTIONS on /api/lead-alert
+// and GET/OPTIONS on the temporary admin-only /api/admin/whatsapp-diagnostic route.
 app.use((req, res, next) => {
   const isLeadAlertPath = /^\/api\/lead-alert\/?$/.test(req.path);
   if (isLeadAlertPath) {
     if (req.method === "POST" || req.method === "OPTIONS") return next();
     res.set("Allow", "POST, OPTIONS");
+    return res.status(405).json({ ok: false, error: "Method Not Allowed" });
+  }
+  const isWaDiagPath = /^\/api\/admin\/whatsapp-diagnostic\/?$/.test(req.path);
+  if (isWaDiagPath) {
+    if (req.method === "GET" || req.method === "OPTIONS") return next();
+    res.set("Allow", "GET, OPTIONS");
     return res.status(405).json({ ok: false, error: "Method Not Allowed" });
   }
   if (!allowedMethods.has(req.method)) {
@@ -228,6 +238,194 @@ app.post("/api/lead-alert", leadAlertJsonParser, async (req, res) => {
   } catch (err) {
     console.error("[lead-alert error]", err && err.message ? err.message : err);
     return res.status(500).json({ ok: false, error: "Alert dispatch error." });
+  }
+});
+
+// --- Temporary admin-only WhatsApp Cloud API diagnostic (remove after verification) ---
+const FIREBASE_GOOGLE_CERTS_URL =
+  "https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com";
+const BOOTSTRAP_ADMIN_EMAIL = "cbprajapati663@gmail.com";
+const DIAGNOSTIC_RATE_WINDOW_MS = 60 * 1000;
+const DIAGNOSTIC_MAX_PER_WINDOW = 6;
+const diagnosticHitsByIp = new Map();
+let firebaseCertCache = { certs: null, expiresAt: 0 };
+
+function getFirebaseProjectId() {
+  if (process.env.FIREBASE_PROJECT_ID) {
+    return String(process.env.FIREBASE_PROJECT_ID).trim();
+  }
+  try {
+    const raw = fs.readFileSync(
+      path.join(rootDir, "firebase-applet-config.json"),
+      "utf8"
+    );
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.projectId === "string" && parsed.projectId) {
+      return parsed.projectId.trim();
+    }
+  } catch {
+    // Fall back safely if config file is unavailable.
+  }
+  return "";
+}
+
+async function fetchFirebasePublicCerts() {
+  const now = Date.now();
+  if (firebaseCertCache.certs && now < firebaseCertCache.expiresAt) {
+    return firebaseCertCache.certs;
+  }
+  const res = await fetch(FIREBASE_GOOGLE_CERTS_URL, {
+    method: "GET",
+    signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`firebase_certs_${res.status}`);
+  const certs = await res.json();
+  const cc = String(res.headers.get("cache-control") || "");
+  const maxAgeMatch = cc.match(/max-age=(\d+)/i);
+  const ttlMs = maxAgeMatch ? Math.max(60, Math.min(21600, Number(maxAgeMatch[1]))) * 1000 : 300000;
+  firebaseCertCache = { certs, expiresAt: now + ttlMs };
+  return certs;
+}
+
+function base64UrlDecode(segment) {
+  const normalized = String(segment || "").replace(/-/g, "+").replace(/_/g, "/");
+  const pad = (4 - (normalized.length % 4)) % 4;
+  return Buffer.from(normalized + "=".repeat(pad), "base64");
+}
+
+async function verifyAdminFirebaseToken(authHeader, options = {}) {
+  const match = String(authHeader || "").match(/^Bearer\s+([A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+)$/);
+  if (!match) return { ok: false, status: 401, error: "Admin authentication required." };
+
+  const projectId = options.projectId || getFirebaseProjectId();
+  if (!projectId) return { ok: false, status: 503, error: "Auth configuration unavailable." };
+
+  const parts = match[1].split(".");
+  let header;
+  let payload;
+  try {
+    header = JSON.parse(base64UrlDecode(parts[0]).toString("utf8"));
+    payload = JSON.parse(base64UrlDecode(parts[1]).toString("utf8"));
+  } catch {
+    return { ok: false, status: 401, error: "Invalid authentication token." };
+  }
+
+  if (!header || header.alg !== "RS256" || typeof header.kid !== "string" || !header.kid) {
+    return { ok: false, status: 401, error: "Invalid authentication token." };
+  }
+
+  let certs;
+  try {
+    certs = options.certs || (await fetchFirebasePublicCerts());
+  } catch {
+    return { ok: false, status: 503, error: "Unable to verify authentication token." };
+  }
+
+  const certPem = certs && typeof certs === "object" ? certs[header.kid] : null;
+  if (typeof certPem !== "string" || !certPem.includes("BEGIN CERTIFICATE")) {
+    return { ok: false, status: 401, error: "Invalid authentication token." };
+  }
+
+  const verifier = crypto.createVerify("RSA-SHA256");
+  verifier.update(`${parts[0]}.${parts[1]}`);
+  verifier.end();
+  const signatureOk = verifier.verify(certPem, base64UrlDecode(parts[2]));
+  if (!signatureOk) {
+    return { ok: false, status: 401, error: "Invalid authentication token." };
+  }
+
+  const nowSec = Math.floor(Date.now() / 1000);
+  const expectedIssuer = `https://securetoken.google.com/${projectId}`;
+  if (
+    !payload ||
+    payload.aud !== projectId ||
+    payload.iss !== expectedIssuer ||
+    typeof payload.sub !== "string" ||
+    payload.sub.length < 1 ||
+    payload.sub.length > 128 ||
+    typeof payload.exp !== "number" ||
+    payload.exp <= nowSec ||
+    typeof payload.iat !== "number" ||
+    payload.iat > nowSec + 60
+  ) {
+    return { ok: false, status: 401, error: "Expired or invalid authentication token." };
+  }
+
+  const email = typeof payload.email === "string" ? payload.email.trim().toLowerCase() : "";
+  if (payload.email_verified !== true || email !== BOOTSTRAP_ADMIN_EMAIL) {
+    return { ok: false, status: 403, error: "Forbidden: administrator access required." };
+  }
+
+  return { ok: true, uid: payload.sub };
+}
+
+function allowDiagnosticRate(clientIp) {
+  const now = Date.now();
+  const existing = (diagnosticHitsByIp.get(clientIp) || []).filter(
+    ts => now - ts < DIAGNOSTIC_RATE_WINDOW_MS
+  );
+  if (existing.length >= DIAGNOSTIC_MAX_PER_WINDOW) {
+    diagnosticHitsByIp.set(clientIp, existing);
+    return false;
+  }
+  existing.push(now);
+  diagnosticHitsByIp.set(clientIp, existing);
+  return true;
+}
+
+app.options("/api/admin/whatsapp-diagnostic", (req, res) => {
+  if (process.env.DISABLE_WHATSAPP_DIAGNOSTIC === "true") {
+    return res.status(404).end();
+  }
+  const check = resolveAllowedAlertOrigin(req.get("origin"), req);
+  if (!check.allowed) return res.status(403).end();
+  res.set({
+    "Vary": "Origin",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Authorization, Content-Type",
+    "Access-Control-Max-Age": "600",
+    "Cache-Control": "no-store",
+  });
+  if (check.corsOrigin) {
+    res.set("Access-Control-Allow-Origin", check.corsOrigin);
+  }
+  return res.status(204).end();
+});
+
+app.get("/api/admin/whatsapp-diagnostic", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  if (process.env.DISABLE_WHATSAPP_DIAGNOSTIC === "true") {
+    return res.status(404).json({ ok: false, error: "Not Found" });
+  }
+
+  const originCheck = resolveAllowedAlertOrigin(req.get("origin"), req);
+  if (!originCheck.allowed) {
+    return res.status(403).json({ ok: false, error: "Forbidden origin." });
+  }
+  if (originCheck.corsOrigin) {
+    res.set({
+      "Access-Control-Allow-Origin": originCheck.corsOrigin,
+      "Vary": "Origin",
+    });
+  }
+
+  const clientIp = String(req.ip || req.socket?.remoteAddress || "unknown").slice(0, 64);
+  if (!allowDiagnosticRate(clientIp)) {
+    return res.status(429).json({ ok: false, error: "Too many diagnostic requests." });
+  }
+
+  const authCheck = await verifyAdminFirebaseToken(req.get("authorization"));
+  if (!authCheck.ok) {
+    return res.status(authCheck.status).json({ ok: false, error: authCheck.error });
+  }
+
+  try {
+    const report = await runWhatsAppDiagnostic();
+    console.info("[lead-alert] whatsapp_diagnostic:", JSON.stringify(report));
+    return res.status(200).json(report);
+  } catch (err) {
+    console.error("[whatsapp-diagnostic error]", err && err.message ? err.message : "error");
+    return res.status(500).json({ ok: false, error: "Diagnostic check failed." });
   }
 });
 
