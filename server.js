@@ -8,6 +8,9 @@ import {
   dispatchLeadAlert,
   getAlertConfigSummary,
   runWhatsAppDiagnostic,
+  verifyMetaWebhookChallenge,
+  verifyMetaWebhookSignature,
+  processWhatsAppStatusWebhook,
 } from "./lib/lead-alert.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -89,6 +92,12 @@ app.use((req, res, next) => {
   if (isWaDiagPath) {
     if (req.method === "GET" || req.method === "OPTIONS") return next();
     res.set("Allow", "GET, OPTIONS");
+    return res.status(405).json({ ok: false, error: "Method Not Allowed" });
+  }
+  const isWaWebhookPath = /^\/api\/webhooks\/whatsapp\/?$/.test(req.path);
+  if (isWaWebhookPath) {
+    if (req.method === "GET" || req.method === "POST") return next();
+    res.set("Allow", "GET, POST");
     return res.status(405).json({ ok: false, error: "Method Not Allowed" });
   }
   if (!allowedMethods.has(req.method)) {
@@ -250,6 +259,39 @@ app.post("/api/lead-alert", leadAlertJsonParser, async (req, res) => {
     console.error("[lead-alert error]", err && err.message ? err.message : err);
     return res.status(500).json({ ok: false, error: "Alert dispatch error." });
   }
+});
+
+// Meta WhatsApp Cloud API delivery status webhook (GET verification + signed POST callbacks).
+const waWebhookRawParser = express.raw({ type: "application/json", limit: "64kb" });
+
+app.get("/api/webhooks/whatsapp", (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const check = verifyMetaWebhookChallenge(req.query, process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN);
+  if (!check.ok) {
+    return res.status(check.status).type("text/plain").send(check.error);
+  }
+  return res.status(200).type("text/plain").send(check.challenge);
+});
+
+app.post("/api/webhooks/whatsapp", waWebhookRawParser, (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const sigCheck = verifyMetaWebhookSignature(
+    req.body,
+    req.get("x-hub-signature-256"),
+    process.env.WHATSAPP_APP_SECRET
+  );
+  if (!sigCheck.ok) {
+    return res.status(sigCheck.status).json({ ok: false, error: sigCheck.error });
+  }
+  let payload;
+  try {
+    payload = JSON.parse(req.body.toString("utf8"));
+  } catch {
+    return res.status(400).json({ ok: false, error: "Invalid JSON." });
+  }
+  const summary = processWhatsAppStatusWebhook(payload);
+  console.info("[lead-alert] whatsapp_webhook_batch:", JSON.stringify(summary));
+  return res.status(200).json({ ok: true });
 });
 
 // --- Temporary admin-only WhatsApp Cloud API diagnostic (remove after verification) ---
