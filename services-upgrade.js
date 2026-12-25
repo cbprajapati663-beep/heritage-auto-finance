@@ -218,22 +218,77 @@
     return "/api/lead-alert";
   }
 
-  async function saveEnquiryToCrmAndAlert(payload, alertPayload) {
-    let saved = false;
-    if (typeof window.heritageSaveLead === "function") {
-      try {
-        const res = await window.heritageSaveLead(payload);
-        saved = Boolean(res && (res.crmSaved || res.backupSaved));
-      } catch {
-        saved = false;
-      }
-    }
+  function sanitizeAlertLogText(raw, maxLen = 120) {
+    return String(raw || "")
+      .replace(/Bearer\s+[A-Za-z0-9._~+/=-]+/gi, "Bearer [redacted]")
+      .replace(/\bEAA[A-Za-z0-9]+\b/g, "[redacted-token]")
+      .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted-email]")
+      .replace(/\d{7,}/g, "[redacted-digits]")
+      .replace(/[\u0000-\u001F\u007F]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, maxLen);
+  }
+
+  function triggerLeadAlert(alertPayload) {
     fetch(getLeadAlertUrl(), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(alertPayload),
       keepalive: true,
-    }).catch(() => {});
+    })
+      .then(async res => {
+        let data = null;
+        try {
+          data = await res.json();
+        } catch {
+          data = null;
+        }
+        if (!res.ok) {
+          const reason = data && typeof data.error === "string"
+            ? sanitizeAlertLogText(data.error)
+            : "http_error";
+          console.warn("[lead-alert] request failed:", {
+            status: res.status,
+            error: reason,
+          });
+          return;
+        }
+        if (data && data.ok === false) {
+          const reason = typeof data.error === "string"
+            ? sanitizeAlertLogText(data.error)
+            : "alert_rejected";
+          console.warn("[lead-alert] request rejected:", {
+            status: res.status,
+            error: reason,
+          });
+        }
+      })
+      .catch(err => {
+        console.warn("[lead-alert] request error:", {
+          error: sanitizeAlertLogText(err && err.message ? err.message : "network_error"),
+        });
+      });
+  }
+
+  async function saveEnquiryToCrmAndAlert(payload, alertPayload) {
+    if (typeof window.heritageSaveLead !== "function") {
+      console.warn("[lead-alert] skipped: save handler unavailable");
+      return false;
+    }
+    let saved = false;
+    try {
+      const res = await window.heritageSaveLead(payload);
+      saved = Boolean(res && (res.crmSaved || res.backupSaved));
+    } catch (err) {
+      console.warn("[lead-alert] enquiry save failed:", {
+        error: sanitizeAlertLogText(err && err.message ? err.message : "save_error"),
+      });
+      saved = false;
+    }
+    if (saved) {
+      triggerLeadAlert(alertPayload);
+    }
     return saved;
   }
 
@@ -450,8 +505,11 @@
       });
     }
 
+    let isSubmitting = false;
+
     form.addEventListener("submit", async evt => {
       evt.preventDefault();
+      if (isSubmitting) return;
       if (!form.reportValidity()) return;
 
       if (hpEl && String(hpEl.value || "").trim().length > 0) {
@@ -531,65 +589,69 @@
       const fullMessage = summaryNoteParts.join(" | ").slice(0, 500);
 
       const oldLabel = submitBtn ? submitBtn.textContent : "";
+      isSubmitting = true;
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Submitting...";
       }
       showStatus(statusEl, "Submitting your insurance enquiry...");
 
-      const waUrl = buildInsWaUrl({
-        name, mobile10, email, city, category, insType,
-        existingPolicy, expiryDate, sumInsured, requirements,
-      });
+      try {
+        const waUrl = buildInsWaUrl({
+          name, mobile10, email, city, category, insType,
+          existingPolicy, expiryDate, sumInsured, requirements,
+        });
 
-      const saved = await saveEnquiryToCrmAndAlert(
-        {
-          name,
-          phone: rawPhone,
-          mobile10,
-          city,
-          enquiryType: category,
-          loanAmount: sumInsured,
-          message: fullMessage,
-          isDuplicate,
-        },
-        {
-          name,
-          phone: mobile10,
-          city,
-          enquiryType: category,
-          loanAmount: sumInsured,
-          message: fullMessage,
-          isDuplicate,
-          website: "",
+        const saved = await saveEnquiryToCrmAndAlert(
+          {
+            name,
+            phone: rawPhone,
+            mobile10,
+            city,
+            enquiryType: category,
+            loanAmount: sumInsured,
+            message: fullMessage,
+            isDuplicate,
+          },
+          {
+            name,
+            phone: mobile10,
+            city,
+            enquiryType: category,
+            loanAmount: sumInsured,
+            message: fullMessage,
+            isDuplicate,
+            website: "",
+          }
+        );
+
+        if (saved) {
+          recordSubmitTs(now);
+          markPhoneSubmitted(mobile10, now);
+          showStatus(
+            statusEl,
+            isDuplicate
+              ? "✓ Insurance enquiry updated! We noted this as a recent repeat request from your mobile number."
+              : "✓ Insurance enquiry submitted! Our team will contact you with policy assistance options.",
+            waUrl,
+            "Optional: Share this enquiry on WhatsApp ↗"
+          );
+          form.reset();
+          if (catEl && typeEl) populateInsuranceTypes(catEl, typeEl);
+        } else {
+          showStatus(
+            statusEl,
+            "Could not save right now. You can send your details directly on WhatsApp:",
+            waUrl,
+            "Send Insurance Enquiry on WhatsApp ↗"
+          );
         }
-      );
-
-      if (saved) {
-        recordSubmitTs(now);
-        markPhoneSubmitted(mobile10, now);
-        showStatus(
-          statusEl,
-          isDuplicate
-            ? "✓ Insurance enquiry updated! We noted this as a recent repeat request from your mobile number."
-            : "✓ Insurance enquiry submitted! Our team will contact you with policy assistance options.",
-          waUrl,
-          "Optional: Share this enquiry on WhatsApp ↗"
-        );
-        form.reset();
-        if (catEl && typeEl) populateInsuranceTypes(catEl, typeEl);
-      } else {
-        showStatus(
-          statusEl,
-          "Could not save right now. You can send your details directly on WhatsApp:",
-          waUrl,
-          "Send Insurance Enquiry on WhatsApp ↗"
-        );
-      }
-
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = oldLabel || "Submit Insurance Enquiry";
+      } finally {
+        isSubmitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = oldLabel || "Submit Insurance Enquiry";
+        }
       }
     });
   }
@@ -658,8 +720,11 @@
       });
     }
 
+    let isSubmitting = false;
+
     form.addEventListener("submit", async evt => {
       evt.preventDefault();
+      if (isSubmitting) return;
       if (!form.reportValidity()) return;
 
       if (hpEl && String(hpEl.value || "").trim().length > 0) {
@@ -715,60 +780,64 @@
       const fullMessage = noteParts.join(" | ").slice(0, 500);
 
       const oldLabel = submitBtn ? submitBtn.textContent : "";
+      isSubmitting = true;
       if (submitBtn) {
         submitBtn.disabled = true;
         submitBtn.textContent = "Submitting...";
       }
       showStatus(statusEl, "Saving your home loan enquiry...");
 
-      const waUrl = buildHlWaUrl({ name, mobile10, city, category, employment, amount: loanAmount, message });
-      const saved = await saveEnquiryToCrmAndAlert(
-        {
-          name,
-          phone: rawPhone,
-          mobile10,
-          city,
-          enquiryType: "Home Loan",
-          loanAmount,
-          message: fullMessage,
-          isDuplicate,
-        },
-        {
-          name,
-          phone: mobile10,
-          city,
-          enquiryType: "Home Loan",
-          loanAmount,
-          message: fullMessage,
-          isDuplicate,
-          website: "",
+      try {
+        const waUrl = buildHlWaUrl({ name, mobile10, city, category, employment, amount: loanAmount, message });
+        const saved = await saveEnquiryToCrmAndAlert(
+          {
+            name,
+            phone: rawPhone,
+            mobile10,
+            city,
+            enquiryType: "Home Loan",
+            loanAmount,
+            message: fullMessage,
+            isDuplicate,
+          },
+          {
+            name,
+            phone: mobile10,
+            city,
+            enquiryType: "Home Loan",
+            loanAmount,
+            message: fullMessage,
+            isDuplicate,
+            website: "",
+          }
+        );
+
+        if (saved) {
+          recordSubmitTs(now);
+          markPhoneSubmitted(mobile10, now);
+          showStatus(
+            statusEl,
+            isDuplicate
+              ? "✓ Home loan enquiry updated! We noted this as a recent repeat request from your mobile number."
+              : "✓ Home loan enquiry submitted! Our team will call you back shortly.",
+            waUrl,
+            "Optional: Also chat on WhatsApp ↗"
+          );
+          form.reset();
+        } else {
+          showStatus(
+            statusEl,
+            "Could not save right now. You can send your details directly on WhatsApp:",
+            waUrl,
+            "Send Home Loan Enquiry on WhatsApp ↗"
+          );
         }
-      );
-
-      if (saved) {
-        recordSubmitTs(now);
-        markPhoneSubmitted(mobile10, now);
-        showStatus(
-          statusEl,
-          isDuplicate
-            ? "✓ Home loan enquiry updated! We noted this as a recent repeat request from your mobile number."
-            : "✓ Home loan enquiry submitted! Our team will call you back shortly.",
-          waUrl,
-          "Optional: Also chat on WhatsApp ↗"
-        );
-        form.reset();
-      } else {
-        showStatus(
-          statusEl,
-          "Could not save right now. You can send your details directly on WhatsApp:",
-          waUrl,
-          "Send Home Loan Enquiry on WhatsApp ↗"
-        );
-      }
-
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = oldLabel || "Submit Home Loan Enquiry";
+      } finally {
+        isSubmitting = false;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = oldLabel || "Submit Home Loan Enquiry";
+        }
       }
     });
   }
@@ -856,8 +925,11 @@
         });
       }
 
+      let isSubmitting = false;
+
       form.addEventListener("submit", async evt => {
         evt.preventDefault();
+        if (isSubmitting) return;
         if (!form.reportValidity()) return;
 
         if (hpEl && String(hpEl.value || "").trim().length > 0) {
@@ -916,64 +988,68 @@
         const fullMessage = noteParts.join(" | ").slice(0, 500);
 
         const oldLabel = submitBtn ? submitBtn.textContent : "";
+        isSubmitting = true;
         if (submitBtn) {
           submitBtn.disabled = true;
           submitBtn.textContent = "Submitting...";
         }
         showStatus(statusEl, `Saving your ${enquiryType.toLowerCase()} enquiry...`);
 
-        const waUrl = buildSvcWaUrl({
-          name, mobile10, city, category, employment,
-          vehicleDetail, amount: loanAmount, message,
-        });
+        try {
+          const waUrl = buildSvcWaUrl({
+            name, mobile10, city, category, employment,
+            vehicleDetail, amount: loanAmount, message,
+          });
 
-        const saved = await saveEnquiryToCrmAndAlert(
-          {
-            name,
-            phone: rawPhone,
-            mobile10,
-            city,
-            enquiryType,
-            loanAmount,
-            message: fullMessage,
-            isDuplicate,
-          },
-          {
-            name,
-            phone: mobile10,
-            city,
-            enquiryType,
-            loanAmount,
-            message: fullMessage,
-            isDuplicate,
-            website: "",
+          const saved = await saveEnquiryToCrmAndAlert(
+            {
+              name,
+              phone: rawPhone,
+              mobile10,
+              city,
+              enquiryType,
+              loanAmount,
+              message: fullMessage,
+              isDuplicate,
+            },
+            {
+              name,
+              phone: mobile10,
+              city,
+              enquiryType,
+              loanAmount,
+              message: fullMessage,
+              isDuplicate,
+              website: "",
+            }
+          );
+
+          if (saved) {
+            recordSubmitTs(now);
+            markPhoneSubmitted(mobile10, now);
+            showStatus(
+              statusEl,
+              isDuplicate
+                ? `✓ ${enquiryType} enquiry updated! We noted this as a recent repeat request from your mobile number.`
+                : `✓ ${enquiryType} enquiry submitted! Our team will call you back shortly.`,
+              waUrl,
+              "Optional: Also chat on WhatsApp ↗"
+            );
+            form.reset();
+          } else {
+            showStatus(
+              statusEl,
+              "Could not save right now. You can send your details directly on WhatsApp:",
+              waUrl,
+              `Send ${enquiryType} Enquiry on WhatsApp ↗`
+            );
           }
-        );
-
-        if (saved) {
-          recordSubmitTs(now);
-          markPhoneSubmitted(mobile10, now);
-          showStatus(
-            statusEl,
-            isDuplicate
-              ? `✓ ${enquiryType} enquiry updated! We noted this as a recent repeat request from your mobile number.`
-              : `✓ ${enquiryType} enquiry submitted! Our team will call you back shortly.`,
-            waUrl,
-            "Optional: Also chat on WhatsApp ↗"
-          );
-          form.reset();
-        } else {
-          showStatus(
-            statusEl,
-            "Could not save right now. You can send your details directly on WhatsApp:",
-            waUrl,
-            `Send ${enquiryType} Enquiry on WhatsApp ↗`
-          );
-        }
-
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = oldLabel || defaultSubmitLabel;
+        } finally {
+          isSubmitting = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = oldLabel || defaultSubmitLabel;
+          }
         }
       });
     });
